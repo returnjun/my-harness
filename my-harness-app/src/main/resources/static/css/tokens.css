@@ -1,0 +1,216 @@
+/* ═══════════════════════════════════════════
+   My Harness — Frontend CSS v25
+   Aligned with TS design-platform system
+   ═══════════════════════════════════════════ */
+
+/* ── 设计令牌 (design-platform.css) ──────── */
+:root,
+[data-theme="dark"] {
+  --mh-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --ds-font-family-code: 'SF Mono', 'JetBrains Mono', 'Fira Code', Consolas,
+    'Liberation Mono', Menlo, Courier, 'PingFang SC', 'Microsoft YaHei';
+
+  /* Typography scale (aligned with TS design-platform) */
+  --mh-font-xs-13: 400 13px/20px var(--mh-font-family);
+  --mh-font-s-strong-14: 500 14px/22px var(--mh-font-family);
+  --mh-font-markdown-code-block-small: 400 13px/18px var(--ds-font-family-code);
+
+  /* Motion tokens (aligned with TS base.css)
+     Open Props 对齐：缓动曲线引用标准尺度 --ease-1..5（见 /lib/open-props.min.css），
+     --ease-3 与原 cubic-bezier(0.4, 0, 0.2, 1) 一致，兜底保留原值 */
+  --ds-ease-in-out: var(--ease-3, cubic-bezier(0.4, 0, 0.2, 1));
+  --ds-transition-duration-slow: 300ms;
+  --ds-transition-duration-fast: 120ms;
+
+  /* Open Props 对齐层：圆角引用标准尺度（阴影因 dark/light 强度有意区分，不统一映射） */
+  --mh-radius-card: var(--radius-3, 16px);
+  --mh-radius-capsule: var(--radius-1, 8px);
+
+  /* static colors */
+  --mh-static-primary-100: rgb(228, 237, 253);
+  --mh-static-primary-200: rgb(211, 226, 255);
+  --mh-static-primary-300: rgb(183, 200, 254);
+  --mh-static-primary-400: rgb(103, 158, 254);
+  --mh-static-primary-450: rgb(86, 134, 254);
+  --mh-static-primary-500: rgb(65, 118, 230);
+  --mh-static-primary-50: rgb(237, 243, 254);
+  --mh-static-primary-600: rgb(72, 104, 178);
+  --mh-static-primary-800: rgb(52, 65, 91);
+  --mh-static-primary-900: rgb(40, 49, 66);
+
+  --mh-static-neutral-bluish-00: rgb(255, 255, 255);
+  --mh-static-neutral-bluish-50: rgb(249, 250, 251);
+  --mh-static-neutral-bluish-60: rgb(245, 246, 247);
+  --mh-static-neutral-bluish-75: rgb(241, 243, 245);
+  --mh-static-neutral-bluish-100: rgb(235, 238, 242);
+  --mh-static-neutral-bluish-150: rgb(233, 236, 242);
+  --mh-static-neutral-bluish-200: rgb(225, 229, 238);
+  --mh-static-neutral-bluish-300: rgb(207, 211, 214);
+  --mh-static-neutral-bluish-400: rgb(173, 178, 184);
+  --mh-static-neutral-bluish-500: rgb(151, 157, 166);
+  --mh-static-neutral-bluish-600: rgb(129, 133, 140);
+  --mh-static-neutral-bluish-700: rgb(97, 102, 107);
+  --mh-static-neutral-bluish-750: rgb(67, 69, 74);
+  --mh-static-neutral-bluish-800: rgb(53, 54, 56);
+  --mh-static-neutral-bluish-850: rgb(44, 44, 46);
+  --mh-static-neutral-bluish-875: rgb(35, 35, 36);
+  --mh-static-neutral-bluish-900: rgb(27, 27, 28);
+  --mh-static-neutral-bluish-950: rgb(21, 21, 23);
+  --mh-static-neutral-bluish-1000: rgb(15, 17, 21);
+
+  --mh-static-neutral-200: rgb(229, 229, 229);
+  --mh-static-neutral-300: rgb(212, 212, 212);
+  --mh-static-neutral-550: rgb(101, 103, 107);
+  --mh-static-neutral-600: rgb(84, 85, 87);
+  --mh-static-neutral-700: rgb(60, 60, 61);
+
+  --mh-static-red-400: rgb(242, 90, 90);
+  --mh-static-red-500: rgb(239, 68, 68);
+  --mh-static-red-600: rgb(236, 19, 19);
+  --mh-static-green-400: rgb(78, 209, 126);
+  --mh-static-green-500: rgb(34, 197, 94);
+  --mh-static-green-900: rgb(35, 60, 44);
+  --mh-static-amber-400: rgb(247, 173, 49);
+  --mh-static-amber-500: rgb(245, 158, 11);
+  --mh-static-amber-600: rgb(221, 134, 41);
+  --mh-static-amber-900: rgb(39, 36, 31);
+
+  /* dark aliases */
+  --mh-alias-bg-base: var(--mh-static-neutral-bluish-950);
+  --mh-alias-bg-layer-1: var(--mh-static-neutral-bluish-900);
+  --mh-alias-bg-layer-2: var(--mh-static-neutral-bluish-850);
+  --mh-alias-bg-layer-3: var(--mh-static-neutral-bluish-800);
+  --mh-alias-bg-overlay: rgba(0, 0, 0, 0.48);
+  --mh-alias-border-l1: rgba(255, 255, 255, 0.06);
+  --mh-alias-border-l2: rgba(255, 255, 255, 0.12);
+  --mh-alias-border-l2-darkmode-thin: rgba(255, 255, 255, 0.06);
+  --mh-alias-border-l3: rgba(255, 255, 255, 0.16);
+  --mh-alias-border-l4: rgba(255, 255, 255, 0.2);
+  --mh-alias-brand-primary: var(--mh-static-neutral-bluish-50);
+  --mh-alias-button-elevated-fill: var(--mh-static-neutral-bluish-750);
+  --mh-alias-button-floating-fill: var(--mh-static-neutral-bluish-850);
+  --mh-alias-button-floating-hover: var(--mh-static-neutral-bluish-800);
+  --mh-alias-button-info-fill: var(--mh-static-primary-400);
+  --mh-alias-button-info-hover: var(--mh-static-primary-500);
+  --mh-alias-interactive-bg-hover: rgba(255, 255, 255, 0.08);
+  --mh-alias-interactive-bg-hover-solid: var(--mh-static-neutral-bluish-800);
+  --mh-alias-interactive-bg-hover-danger: rgba(242, 90, 90, 0.15);
+  --mh-alias-interactive-bg-active: rgba(255, 255, 255, 0.14);
+  --mh-alias-label-primary: var(--mh-static-neutral-bluish-50);
+  --mh-alias-label-primary-dimmed: var(--mh-static-neutral-bluish-100);
+  --mh-alias-label-secondary: var(--mh-static-neutral-bluish-300);
+  --mh-alias-label-tertiary: var(--mh-static-neutral-bluish-400);
+  --mh-alias-label-caption: var(--mh-static-neutral-bluish-600);
+  --mh-alias-scrollbar-bg-l1: var(--mh-static-neutral-700);
+  --mh-alias-scrollbar-bg-l2: var(--mh-static-neutral-600);
+  --mh-alias-scrollbar-hover-l1: var(--mh-static-neutral-600);
+  --mh-alias-scrollbar-hover-l2: var(--mh-static-neutral-550);
+  --mh-alias-state-business-primary: var(--mh-static-primary-400);
+  --mh-alias-state-error-primary: var(--mh-static-red-400);
+  --mh-alias-state-success-primary: var(--mh-static-green-500);
+  --mh-alias-state-warn-primary: var(--mh-static-amber-500);
+  --mh-alias-markdown-code-block: var(--mh-static-neutral-bluish-900);
+  --mh-alias-markdown-inline-code: var(--mh-static-neutral-bluish-850);
+  --mh-alias-markdown-code-block-banner: var(--mh-static-neutral-bluish-850);
+  --mh-alias-toast-bg: var(--mh-static-neutral-bluish-750);
+  --mh-alias-tooltip-bg: var(--mh-static-neutral-bluish-750);
+  --mh-specific-bubble: var(--mh-static-neutral-bluish-850);
+  --mh-specific-bubble-highlight: var(--mh-static-neutral-bluish-750);
+  --mh-specific-input-major: var(--mh-static-neutral-bluish-850);
+  --mh-specific-selector: var(--mh-static-neutral-bluish-800);
+  --mh-specific-sidebar-fill: var(--mh-static-neutral-bluish-900);
+  --mh-specific-sidebar-nav-item-active: var(--mh-static-neutral-bluish-750);
+  --mh-specific-sidebar-nav-item-hover: var(--mh-static-neutral-bluish-850);
+  --mh-shadow-lv2: 0 4px 12px 0 rgba(0, 0, 0, 0.12), 0 2px 8px 0 rgba(0, 0, 0, 0.08);
+
+  /* legacy compat */
+  --font: var(--mh-font-family);
+  --mono: var(--ds-font-family-code);
+  --bg: var(--mh-alias-bg-base);
+  --bg-2: var(--mh-alias-bg-layer-1);
+  --bg-3: var(--mh-alias-bg-layer-2);
+  --bg-hover: var(--mh-alias-interactive-bg-hover);
+  --bg-active: var(--mh-alias-interactive-bg-active);
+  --text: var(--mh-alias-label-primary);
+  --text-2: var(--mh-alias-label-secondary);
+  --text-3: var(--mh-alias-label-tertiary);
+  --border: var(--mh-alias-border-l1);
+  --border-2: var(--mh-alias-border-l2);
+  --accent: var(--mh-alias-state-business-primary);
+  --accent-hover: var(--mh-static-primary-300);
+  --sidebar-bg: var(--mh-specific-sidebar-fill);
+  --code-bg: var(--mh-alias-markdown-code-block);
+  --code-border: var(--mh-alias-border-l1);
+  --user-bubble: var(--mh-specific-bubble);
+  --success: var(--mh-alias-state-success-primary);
+  --danger: var(--mh-alias-state-error-primary);
+  --warning: var(--mh-alias-state-warn-primary);
+  --modal-overlay: var(--mh-alias-bg-overlay);
+  --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+
+  --mh-chat-content-width: 748px;
+  --mh-composer-card-max-width: calc(var(--mh-chat-content-width) + 32px);
+  --mh-composer-side-clearance: 16px;
+  --mh-composer-text-max-height: 336px;
+  --mh-sidebar-inline-padding: 12px;
+}
+
+[data-theme="light"] {
+  --mh-alias-bg-base: var(--mh-static-neutral-bluish-50);
+  --mh-alias-bg-layer-1: var(--mh-static-neutral-bluish-100);
+  --mh-alias-bg-layer-2: var(--mh-static-neutral-bluish-150);
+  --mh-alias-bg-layer-3: var(--mh-static-neutral-bluish-00);
+  --mh-alias-bg-overlay: rgba(0, 0, 0, 0.24);
+  --mh-alias-border-l1: rgba(0, 0, 0, 0.04);
+  --mh-alias-border-l2: rgba(0, 0, 0, 0.1);
+  --mh-alias-border-l2-darkmode-thin: rgba(0, 0, 0, 0.1);
+  --mh-alias-border-l3: rgba(0, 0, 0, 0.12);
+  --mh-alias-border-l4: rgba(0, 0, 0, 0.16);
+  --mh-alias-brand-primary: var(--mh-static-neutral-bluish-1000);
+  --mh-alias-button-elevated-fill: var(--mh-static-neutral-bluish-00);
+  --mh-alias-button-floating-fill: var(--mh-static-neutral-bluish-00);
+  --mh-alias-button-floating-hover: var(--mh-static-neutral-bluish-75);
+  --mh-alias-button-info-fill: var(--mh-static-primary-500);
+  --mh-alias-button-info-hover: var(--mh-static-primary-400);
+  --mh-alias-interactive-bg-hover: rgba(38, 49, 72, 0.06);
+  --mh-alias-interactive-bg-hover-solid: var(--mh-static-neutral-bluish-75);
+  --mh-alias-interactive-bg-hover-danger: rgba(236, 19, 19, 0.05);
+  --mh-alias-interactive-bg-active: rgba(38, 49, 72, 0.1);
+  --mh-alias-label-primary: var(--mh-static-neutral-bluish-1000);
+  --mh-alias-label-primary-dimmed: var(--mh-static-neutral-bluish-950);
+  --mh-alias-label-secondary: var(--mh-static-neutral-bluish-700);
+  --mh-alias-label-tertiary: var(--mh-static-neutral-bluish-600);
+  --mh-alias-label-caption: var(--mh-static-neutral-bluish-400);
+  --mh-alias-scrollbar-bg-l1: var(--mh-static-neutral-200);
+  --mh-alias-scrollbar-bg-l2: var(--mh-static-neutral-200);
+  --mh-alias-scrollbar-hover-l1: var(--mh-static-neutral-300);
+  --mh-alias-scrollbar-hover-l2: var(--mh-static-neutral-300);
+  --mh-alias-state-business-primary: var(--mh-static-primary-500);
+  --mh-alias-state-error-primary: var(--mh-static-red-600);
+  --mh-alias-state-success-primary: var(--mh-static-green-500);
+  --mh-alias-state-warn-primary: var(--mh-static-amber-500);
+  --mh-alias-markdown-code-block: var(--mh-static-neutral-bluish-50);
+  --mh-alias-markdown-inline-code: var(--mh-static-neutral-bluish-100);
+  --mh-alias-markdown-code-block-banner: var(--mh-static-neutral-bluish-50);
+  --mh-alias-toast-bg: var(--mh-static-neutral-bluish-800);
+  --mh-alias-tooltip-bg: var(--mh-static-neutral-bluish-850);
+  --mh-specific-bubble: var(--mh-static-neutral-bluish-100);
+  --mh-specific-bubble-highlight: var(--mh-static-neutral-bluish-150);
+  --mh-specific-input-major: var(--mh-static-neutral-bluish-00);
+  --mh-specific-selector: var(--mh-static-neutral-bluish-100);
+  --mh-specific-sidebar-fill: var(--mh-static-neutral-bluish-60);
+  --mh-specific-sidebar-nav-item-active: var(--mh-static-neutral-bluish-100);
+  --mh-specific-sidebar-nav-item-hover: var(--mh-static-neutral-bluish-75);
+  --mh-shadow-lv2: 0 4px 12px 0 rgba(0, 0, 0, 0.02), 0 2px 8px 0 rgba(0, 0, 0, 0.04);
+
+  --bg: var(--mh-alias-bg-base);
+  --bg-2: var(--mh-alias-bg-layer-1);
+  --bg-3: var(--mh-alias-bg-layer-2);
+  --sidebar-bg: var(--mh-specific-sidebar-fill);
+  --code-bg: var(--mh-alias-markdown-code-block);
+  --code-border: var(--mh-alias-border-l1);
+  --user-bubble: var(--mh-specific-bubble);
+}
+

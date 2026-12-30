@@ -1,0 +1,46 @@
+/* ── 基础重置 ─────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--mh-font-family);
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--mh-alias-label-primary);
+  background: var(--mh-alias-bg-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button { cursor: pointer; font: inherit; color: inherit; background: none; border: none; outline: none; }
+button:focus-visible { box-shadow: 0 0 0 2px rgba(103, 158, 254, 0.3); border-radius: 8px; }
+input, textarea, select { font: inherit; color: inherit; outline: none; }
+input:focus, textarea:focus, select:focus { outline: none; }
+.composer-input:focus { border: none; box-shadow: none; }
+a { color: var(--mh-alias-state-business-primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+::selection { background: rgba(103, 158, 254, 0.24); }
+
+/* Scrollbar — thin, token-colored */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--mh-alias-scrollbar-bg-l1); }
+::-webkit-scrollbar-thumb:hover { background: var(--mh-alias-scrollbar-hover-l1); }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* ═══════════════════════════════════════════
+   布局 — 三列网格 (AppFrame)
+   ═══════════════════════════════════════════ */
+.app {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-rows: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--mh-alias-bg-base);
+  transition: grid-template-columns 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.app:has(.sidebar.collapsed) {
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+
+/* ═══════════════════════════════════════════

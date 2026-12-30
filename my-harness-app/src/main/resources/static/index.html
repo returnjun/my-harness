@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>My Harness · Java Edition</title>
+  <link rel="icon" type="image/svg+xml" href="/lib/shoelace-dist/assets/icons/terminal.svg" />
+  <script>
+    // 统一缓存破除版本号：同一次页面加载内所有静态资源共用，强制浏览器拉取最新
+    window.__ASSET_V__ = Date.now();
+    window.__loadCss__ = function (href, id) {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = href + (href.indexOf('?') >= 0 ? '&' : '?') + 'v=' + window.__ASSET_V__;
+      if (id) l.id = id;
+      document.head.appendChild(l);
+      return l;
+    };
+    window.__loadJs__ = function (src) {
+      document.write('<script src="' + src + (src.indexOf('?') >= 0 ? '&' : '?') + 'v=' + window.__ASSET_V__ + '"><\/script>');
+    };
+
+    // ── CSS 资源清单（顺序即加载顺序，勿随意调整：tokens 必须最先，覆盖类规则靠后）──
+    window.__CSS_MANIFEST__ = [
+      '/lib/open-props.min.css',
+      '/lib/github-dark.min.css',
+      '/css/tokens.css',
+      '/css/base.css',
+      '/css/sidebar.css',
+      '/css/chat.css',
+      '/css/input.css',
+      '/css/panels.css',
+      '/css/modals.css',
+      '/css/markdown.css',
+      '/css/responsive.css',
+      '/css/overrides.css',
+      '/css/widgets.css',
+      '/css/trajectory.css',
+      '/css/features.css',
+      '/css/settings.css',
+      '/lib/shoelace-dist/themes/light.css',
+      '/lib/shoelace-dist/themes/dark.css'
+    ];
+
+    // ── JS 资源清单（顺序即依赖顺序：三方库 → api/state/utils → 渲染层 → main 收尾）──
+    window.__JS_MANIFEST__ = [
+      '/lib/marked.min.js',
+      '/lib/purify.min.js',
+      '/lib/highlight.min.js',
+      '/js/api.js',
+      '/js/state.js',
+      '/js/utils.js',
+      '/js/render.js',
+      '/js/sidebar.js',
+      '/js/messages.js',
+      '/js/composer.js',
+      '/js/features.js',
+      '/js/panels.js',
+      '/js/artifacts.js',
+      '/js/settings.js',
+      '/js/send.js',
+      '/js/data.js',
+      '/js/collab.js',
+      '/js/main.js'
+    ];
+
+    // 第三方 JS 库在 head 中同步加载（marked 等需在业务代码执行前就绪）
+    window.__JS_MANIFEST__.filter(function (p) { return p.indexOf('/lib/') === 0; })
+      .forEach(function (p) { window.__loadJs__(p); });
+    // 业务 CSS 立即注入
+    window.__CSS_MANIFEST__.forEach(function (p) { window.__loadCss__(p); });
+  </script>
+  <script>
+    window.onerror = function(msg, src, line, col, err) {
+      var d = document.getElementById('error-display');
+      if (!d) {
+        d = document.createElement('div');
+        d.id = 'error-display';
+        d.style.cssText = 'position:fixed;top:10px;left:10px;right:10px;background:#ff4444;color:#fff;padding:16px;border-radius:8px;z-index:99999;font-family:monospace;font-size:13px;white-space:pre-wrap;max-height:80vh;overflow:auto;';
+        (document.body || document.documentElement).appendChild(d);
+      }
+      d.textContent += 'Error: ' + msg + '\nSource: ' + src + ':' + line + ':' + col + '\n' + (err && err.stack ? err.stack : '') + '\n\n';
+    };
+  </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "lit": "/lib/lit/index.js",
+        "lit/": "/lib/lit/",
+        "lit-element": "/lib/lit-element/index.js",
+        "lit-element/": "/lib/lit-element/",
+        "lit-html": "/lib/lit-html/lit-html.js",
+        "lit-html/": "/lib/lit-html/",
+        "@lit/reactive-element": "/lib/lit-reactive-element/reactive-element.js",
+        "@lit/reactive-element/": "/lib/lit-reactive-element/",
+        "@lit/react": "/lib/stubs/lit-react.js",
+        "react": "/lib/stubs/react.js",
+        "react/jsx-runtime": "/lib/stubs/react-jsx.js",
+        "@shoelace-style/localize": "/lib/sl-localize/dist/index.js",
+        "@shoelace-style/localize/": "/lib/sl-localize/dist/",
+        "@shoelace-style/animations": "/lib/sl-animations/dist/index.js",
+        "@shoelace-style/animations/": "/lib/sl-animations/dist/",
+        "@floating-ui/dom": "/lib/floating-ui-dom/dist/floating-ui.dom.mjs",
+        "@floating-ui/core": "/lib/floating-ui-dom/dist/dependencies/floating-ui.core.mjs",
+        "@floating-ui/utils": "/lib/floating-ui-dom/dist/dependencies/floating-ui.utils.mjs",
+        "@floating-ui/utils/dom": "/lib/floating-ui-dom/dist/dependencies/floating-ui.utils.dom.mjs",
+        "@ctrl/tinycolor": "/lib/tinycolor/dist/module/public_api.js",
+        "composed-offset-position": "/lib/composed-offset-position/dist/composed-offset-position.browser.mjs",
+        "qr-creator": "/lib/stubs/qr-creator.js"
+      }
+    }
+  </script>
+  <script type="module">
+    // Shoelace Web Components（本地 dist，无构建依赖；ES module 异步注册，组件定义后自动升级）
+    import { setBasePath } from '/lib/shoelace-dist/utilities/base-path.js';
+    setBasePath('/lib/shoelace-dist/');
+    import '/lib/shoelace-dist/components/dialog/dialog.js';
+    import '/lib/shoelace-dist/components/alert/alert.js';
+    import '/lib/shoelace-dist/components/tree/tree.js';
+    import '/lib/shoelace-dist/components/tree-item/tree-item.js';
+
+    // Shoelace 暗色主题跟随应用 data-theme
+    function syncShoelaceTheme() {
+      document.documentElement.classList.toggle(
+        'sl-theme-dark',
+        document.documentElement.getAttribute('data-theme') === 'dark'
+      );
+    }
+    syncShoelaceTheme();
+    new MutationObserver(syncShoelaceTheme)
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <noscript style="color:red;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);">请启用 JavaScript</noscript>
+  <script>
+    // 业务 JS（非 /lib/）在 body 尾部按清单顺序同步加载，main.js 最后执行 init()
+    window.__JS_MANIFEST__.filter(function (p) { return p.indexOf('/lib/') !== 0; })
+      .forEach(function (p) { window.__loadJs__(p); });
+  </script>
+</body>
+</html>

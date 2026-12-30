@@ -1,0 +1,13 @@
+# 本地前端调试专用 profile：静态资源直接读源码目录（优先于 jar 内 classpath），
+# 改 js/ css/ 目录下前端文件保存后浏览器刷新即生效，免去 mvn package + 重启 jar 的反馈循环。
+#
+# 用法（本地调 UI 时叠加 dev profile，不影响远程部署）：
+#   java -jar my-harness-app.jar --spring.profiles.active=standalone,dev
+#
+# 静态目录默认指向本机源码路径，其他机器可用环境变量 MH_STATIC_DIR 覆盖。
+spring:
+  web:
+    resources:
+      static-locations:
+        - file:${MH_STATIC_DIR:./my-harness-app/src/main/resources/static/}
+        - classpath:/static/

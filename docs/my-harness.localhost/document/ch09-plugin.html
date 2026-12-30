@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第9章 插件系统设计：从 ClassLoader 到对话执行 | My Harness 实战教程</title>
+  <meta name="description" content="理解 SPI、ClassLoader、插件生命周期、Tool Registry 与对话执行链路">
+  <meta name="keywords" content="My Harness, Agent, ReAct, 插件系统, ClassLoader, Tool Registry, SPI">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="http://my-harness.localhost:8091/document/ch09-plugin.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="My Harness">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="第9章 插件系统设计：从 ClassLoader 到对话执行 | My Harness 实战教程">
+  <meta property="og:description" content="理解 SPI、ClassLoader、插件生命周期、Tool Registry 与对话执行链路">
+  <meta property="og:url" content="http://my-harness.localhost:8091/document/ch09-plugin.html">
+  <meta property="og:image" content="http://my-harness.localhost:8091/assets/images/harness-session.png">
+  <meta property="og:image:alt" content="My Harness">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="第9章 插件系统设计：从 ClassLoader 到对话执行 | My Harness 实战教程">
+  <meta name="twitter:description" content="理解 SPI、ClassLoader、插件生命周期、Tool Registry 与对话执行链路">
+  <meta name="twitter:image" content="http://my-harness.localhost:8091/assets/images/harness-session.png">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+  <link rel="stylesheet" href="css/book.css?v=20260911-1">
+  <link rel="stylesheet" href="css/site.css?v=20260911-1">
+  <link rel="stylesheet" href="css/flowchart.css?v=20260911-1">
+</head>
+<body data-chapter="ch09">
+  <div class="reading-progress" id="readingProgress"></div>
+  <div class="app-layout chat-collapsed">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <a class="brand-lockup" href="index.html" title="回到首页">
+          <span class="brand-tile">📚</span>
+          <span class="brand-meta"><span class="brand-name">Harness 教程</span><span class="brand-sub">Java 实战 · 18 页</span></span>
+        </a>
+        <button class="theme-toggle" id="themeToggle" title="切换主题">🌙</button>
+      </div>
+      <div class="sidebar-progress">
+        <div class="progress-head"><span class="progress-label">学习进度</span><span class="progress-num" id="progressText">0/18 章</span></div>
+        <div class="progress-bar"><div class="progress-bar-fill" style="width: 0%"></div></div>
+        <div class="progress-caption" id="progressCaption">Lv.1 · 尚未开始</div>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+    </aside>
+    <main class="content-area">
+      <div class="content-header">
+        <div class="breadcrumb">
+          <a class="crumb-home" href="index.html" aria-label="回到首页"><span>首页</span></a>
+          <span class="crumb-sep">›</span>
+          <span class="crumb-sec"><span class="crumb-sec-emoji">🛠️</span><span>第四篇：工具与扩展</span></span>
+        </div>
+        <div class="nav-buttons">
+          <a class="nav-btn prev" href="ch08-tools.html">← 上一章</a>
+          <a class="nav-btn next" href="ch10-mcp.html">下一章 →</a>
+        </div>
+      </div>
+      <div class="content-body" id="contentBody">
+        <div class="chapter-head"><div class="chapter-eyebrow">🛠️ 第四篇：工具与扩展</div><h1 class="chapter-title">第9章 插件系统设计：从 ClassLoader 到对话执行</h1>
+<p class="chapter-subtitle">用稳定契约连接 Agent、插件运行时与外部业务系统</p>
+
+<h2 class="section-heading" id="sec-1">9.1 本章导读</h2>
+<p>插件系统的核心不是“把一个 JAR 放进目录”，而是建立一条可演进的扩展链路：宿主负责 Agent 编排和执行治理，插件负责把工具调用转换为业务调用，业务系统负责真实数据、业务规则和最终权限。</p>
+<div class="flowchart-container" data-flowchart='{"nodes":[{"id":"app","label":"外部应用\n发起对话并展示结果","type":"start"},{"id":"harness","label":"my-harness\nAgent / ReAct / 执行治理","type":"process"},{"id":"plugin","label":"插件运行时\nTool / ClassLoader / 生命周期","type":"process"},{"id":"business","label":"业务系统\nAPI / SDK / 数据源","type":"end"}],"edges":[{"from":"app","to":"harness","label":"对话请求"},{"from":"harness","to":"plugin","label":"工具调用"},{"from":"plugin","to":"business","label":"业务访问"},{"from":"business","to":"plugin","label":"业务结果"},{"from":"plugin","to":"harness","label":"ToolResult"},{"from":"harness","to":"app","label":"最终回答 / 流式事件"}]}'></div>
+<div class="card" style="border-left: 3px solid var(--color-accent);"><div class="card-title">本章的核心结论</div><p style="font-size: 13px; color: var(--color-text-secondary); margin-bottom: 0;"><code>ClassLoader</code> 负责类和依赖隔离，插件运行时负责生命周期，Tool Registry 负责能力发现，<code>ToolCallExecutor</code> 负责统一执行治理，业务系统负责真实数据和最终权限。</p></div>
+
+<h2 class="section-heading" id="sec-2">9.2 插件系统的边界与依赖方向</h2>
+<p>插件不是另一个 Agent，也不是数据库访问层的简单暴露。它是一个受宿主管理的能力适配器：把模型能够理解的 Tool，转换为业务系统能够执行的请求，再把结果转换成模型可以继续推理的结构。</p>
+<div class="comparison-table"><table><thead><tr><th style="text-align:left;">层次</th><th style="text-align:left;">主要职责</th><th style="text-align:left;">不应承担的职责</th></tr></thead><tbody>
+<tr><td>外部应用</td><td>用户身份、会话上下文、对话请求、结果展示</td><td>自行实现 ReAct 循环和插件内部加载</td></tr>
+<tr><td>Harness 宿主</td><td>模型调用、工具目录、执行器、事件、审批、超时</td><td>直接理解每个业务系统的内部模型</td></tr>
+<tr><td>插件</td><td>Tool 定义、参数校验、业务适配、结果裁剪</td><td>替代业务系统的最终权限和核心规则</td></tr>
+<tr><td>业务系统</td><td>真实数据、业务规则、身份授权、审计</td><td>把数据库表直接暴露给模型</td></tr>
+</tbody></table></div>
+<p>推荐的依赖方向是：插件只依赖稳定的 <code>my-harness-types</code> 契约包，宿主实现并提供运行时能力。插件不应依赖宿主的 Controller、DAO、内部领域对象或具体 Registry 实现。</p>
+<div class="code-block"><pre>插件实现
+    ↓ 依赖
+my-harness-types（稳定 SPI 契约）
+    ↑ 由宿主实现和提供
+my-harness（运行时与基础设施）</pre></div>
+
+<h2 class="section-heading" id="sec-3">9.3 SPI、Tool 与 PluginContext</h2>
+<p>插件边界需要三个层次的契约。入口契约负责生命周期和能力声明，Tool 契约负责模型可见的动作，Context 契约负责插件向宿主注册扩展并获取受控能力。</p>
+<h3 class="sub-heading">9.3.1 插件入口</h3>
+<p>入口对象是插件的根对象。宿主通过 SPI 或元数据找到它，再按生命周期调用。入口不应直接持有宿主内部 Bean，而应通过 <code>PluginContext</code> 获取宿主提供的能力。</p>
+<div class="code-block"><pre>public interface JavaHarnessPlugin {
+    String pluginId();
+    List&lt;ToolDefinition&gt; tools();
+    void configure(PluginContext context);
+    void onStart();
+    void onStop();
+}</pre></div>
+<h3 class="sub-heading">9.3.2 Tool 契约</h3>
+<p>一个 Tool 至少包含名称、描述、参数 Schema 和执行函数。名称和描述会进入模型工具目录，参数 Schema 用于约束模型生成的调用参数，执行函数只处理一次明确的业务动作。</p>
+<div class="code-block"><pre>Tool
+├── name                 局部工具名
+├── description          用于模型选择的语义说明
+├── inputSchema          参数结构与约束
+├── execute(arguments)   执行适配逻辑
+└── result                成功、业务拒绝或可恢复错误</pre></div>
+<h3 class="sub-heading">9.3.3 PluginContext</h3>
+<p><code>PluginContext</code> 是插件与宿主的受控连接面。它可以提供工具注册、配置读取、Prompt 扩展、Hook 注册、事件订阅和资源释放登记。宿主保存这些注册项，并在停止插件时统一撤销。</p>
+
+<h2 class="section-heading" id="sec-4">9.4 ClassLoader 的作用与边界</h2>
+<p>Java Native 插件运行在宿主 JVM 内。宿主为每个插件创建独立的 <code>URLClassLoader</code>，使插件拥有独立的类命名空间，同时通过父加载器共享稳定 SPI 类型。</p>
+<div class="flowchart-container" data-flowchart='{"nodes":[{"id":"parent","label":"宿主 ClassLoader\n共享 SPI 与基础契约","type":"start"},{"id":"a","label":"Plugin A\nURLClassLoader","type":"process"},{"id":"b","label":"Plugin B\nURLClassLoader","type":"process"},{"id":"c","label":"Plugin C\nURLClassLoader","type":"end"}],"edges":[{"from":"parent","to":"a","label":"父加载器"},{"from":"parent","to":"b","label":"父加载器"},{"from":"parent","to":"c","label":"父加载器"}]}'></div>
+<h3 class="sub-heading">9.4.1 为什么必须隔离</h3>
+<p>如果所有插件共享同一个加载器，一个插件的第三方依赖版本可能覆盖另一个插件的版本，静态状态也可能互相污染。独立加载器将插件实现放入不同的命名空间，降低依赖冲突和升级影响。</p>
+<h3 class="sub-heading">9.4.2 父加载器与共享类型</h3>
+<p>Java 通常采用父加载优先模型。宿主和插件必须使用同一份 <code>JavaHarnessPlugin</code>、Tool 基础接口及结果契约。如果相同全限定名由不同的 ClassLoader 加载，JVM 会把它们视为不同类型：</p>
+<div class="code-block"><pre>相同全限定名 + 不同 ClassLoader = 不同 Java 类型</pre></div>
+<p>因此，SPI 契约不能被插件重新打包成私有副本。否则可能出现 <code>ClassCastException</code>、SPI 找不到实现或方法参数无法转换。</p>
+<h3 class="sub-heading">9.4.3 ClassLoader 不是安全沙箱</h3>
+<p>类加载隔离解决的是命名空间和依赖问题，不是进程安全问题。插件仍然和宿主共享 CPU、内存、线程和 JVM 权限，也可能访问文件和网络。对不可信代码，需要独立进程、容器或远程执行边界。</p>
+<h3 class="sub-heading">9.4.4 卸载与内存泄漏</h3>
+<p>关闭 <code>URLClassLoader</code> 只表示释放 JAR 文件句柄，不等于插件类立即卸载。只有当加载器及其类没有任何可达引用时，JVM 才可能回收它。停止插件必须清理 Tool、Prompt、Hook、事件订阅、线程池、定时器、ThreadLocal、异步回调和注册表引用。</p>
+
+<h2 class="section-heading" id="sec-5">9.5 生命周期与运行时状态</h2>
+<p>插件状态表示宿主当前是否允许它贡献能力。安装、激活和运行必须分开，避免“文件存在”被误认为“插件已经可执行”。</p>
+<div class="flowchart-container" data-flowchart='{"nodes":[{"id":"install","label":"INSTALL\n登记包与元数据","type":"start"},{"id":"activate","label":"ACTIVATE\n建立运行绑定","type":"process"},{"id":"start","label":"STARTING\n创建加载器并初始化","type":"process"},{"id":"active","label":"ACTIVE\n工具可被发现和调用","type":"process"},{"id":"stop","label":"STOPPING\n停止新调用并撤销注册","type":"process"},{"id":"disposed","label":"DISPOSED\n释放资源与加载器","type":"end"}],"edges":[{"from":"install","to":"activate"},{"from":"activate","to":"start"},{"from":"start","to":"active"},{"from":"active","to":"stop"},{"from":"stop","to":"disposed"}]}'></div>
+<p>Java Native 启动过程为：定位 JAR，创建插件 ClassLoader，读取元数据，定位入口类，实例化入口，调用启动方法，注册 Tool、Prompt、Hook 和事件，最后将状态置为 <code>ACTIVE</code>。任一步失败，都必须回滚已经完成的注册并关闭加载器。</p>
+<p>停止过程遵循逆序释放：先停止接收新调用，再注销 Tool 和其他扩展，取消事件与任务，释放连接和线程资源，调用插件停止方法，最后关闭 ClassLoader。热重载不是在原加载器中覆盖类，而是完整停止旧实例后创建新的加载器。</p>
+
+<h2 class="section-heading" id="sec-6">9.6 Tool Registry 与统一执行器</h2>
+<p>插件 Tool 注册后，不应绕过宿主执行链直接调用模型或向外部应用返回结果。它必须和内置工具一样进入 Registry 和 <code>ToolCallExecutor</code>。</p>
+<div class="flowchart-container" data-flowchart='{"nodes":[{"id":"plugin-tool","label":"插件 Tool\n局部名称 + Schema","type":"start"},{"id":"registry","label":"Tool Registry\n统一命名与发现","type":"process"},{"id":"catalog","label":"Agent Tool Catalog\n提供给模型的工具目录","type":"process"},{"id":"executor","label":"ToolCallExecutor\nHook / 审批 / 超时 / 事件","type":"process"},{"id":"result","label":"ToolResult\n回填 ReAct 上下文","type":"end"}],"edges":[{"from":"plugin-tool","to":"registry","label":"注册"},{"from":"registry","to":"catalog","label":"发现"},{"from":"catalog","to":"executor","label":"模型选择后执行"},{"from":"executor","to":"result","label":"统一结果"}]}'></div>
+<p>工具名应使用命名空间，例如 <code>plugin__&lt;pluginId&gt;__&lt;toolName&gt;</code>。这样既避免局部名称冲突，也能让执行器根据工具名定位所属插件。执行器还应统一处理参数校验、权限判断、幂等或并发策略、超时、异常转换、审计和 ToolCall / ToolResult 事件。</p>
+
+<h2 class="section-heading" id="sec-7">9.7 一次对话的完整时序</h2>
+<p>外部应用只需要调用对话接口。模型并不直接访问插件，也不直接访问业务数据库；它先从工具目录中选择一个 Tool，再由宿主执行器驱动插件。</p>
+<div class="flowchart-container" data-flowchart='{"nodes":[{"id":"request","label":"1. 外部应用\n提交用户消息","type":"start"},{"id":"model1","label":"2. Harness 调用模型\n附带工具目录","type":"process"},{"id":"call","label":"3. 模型返回 ToolCall\n选择命名空间工具","type":"process"},{"id":"execute","label":"4. ToolCallExecutor\n校验与治理","type":"process"},{"id":"data","label":"5. 插件访问业务系统\n获得业务结果","type":"process"},{"id":"model2","label":"6. ToolResult 回填模型\n继续 ReAct 循环","type":"process"},{"id":"response","label":"7. 生成最终回答\n通过 REST / SSE 返回","type":"end"}],"edges":[{"from":"request","to":"model1"},{"from":"model1","to":"call"},{"from":"call","to":"execute"},{"from":"execute","to":"data"},{"from":"data","to":"model2"},{"from":"model2","to":"response"},{"from":"model2","to":"call","label":"仍需工具时循环"}]}'></div>
+<p>这条链路中，模型只负责选择和组织动作，宿主负责是否允许执行，插件负责如何适配业务，业务系统负责是否真正授权。最终答案只是 ReAct 循环结束后的表达，不应被当作业务权限判断的依据。</p>
+
+<h2 class="section-heading" id="sec-8">9.8 插件如何访问业务数据</h2>
+<p>插件访问业务数据有三种常见方式：调用业务 HTTP API、调用稳定 SDK、在明确边界内使用 JDBC。选择哪一种取决于业务系统的所有权、权限模型和部署位置，但原则不变：插件应使用业务系统认可的入口。</p>
+<div class="comparison-table"><table><thead><tr><th style="text-align:left;">访问方式</th><th style="text-align:left;">适用边界</th><th style="text-align:left;">设计要求</th></tr></thead><tbody>
+<tr><td>HTTP / RPC</td><td>业务系统独立部署或由其他团队维护</td><td>身份传递、超时、重试、错误码和审计必须明确</td></tr>
+<tr><td>稳定 SDK</td><td>业务能力有版本化客户端契约</td><td>控制依赖版本，避免把内部对象穿过插件边界</td></tr>
+<tr><td>JDBC</td><td>插件与数据源同属受控部署边界</td><td>限制 SQL 能力、字段范围、连接权限和资源消耗</td></tr>
+</tbody></table></div>
+<p>插件不应把原始数据库表、内部异常堆栈、访问令牌或无关字段直接返回给模型。应在插件层完成参数白名单、结果裁剪、敏感字段脱敏和错误归一化；最终的用户权限仍需由业务系统再次校验。</p>
+
+<h2 class="section-heading" id="sec-9">9.9 设计检查清单</h2>
+<div class="checklist-box"><ul>
+<li>☐ 插件只依赖稳定 SPI，不依赖宿主内部实现</li>
+<li>☐ 每个插件拥有独立 ClassLoader，SPI 类型由父加载器统一提供</li>
+<li>☐ Tool 使用命名空间，描述和参数 Schema 足够明确</li>
+<li>☐ 所有调用都经过 Tool Registry 和 ToolCallExecutor</li>
+<li>☐ 生命周期失败可回滚，停止时清理跨边界引用</li>
+<li>☐ 业务权限、数据裁剪和审计位于业务系统或明确的业务边界内</li>
+<li>☐ 对不可信插件采用独立进程或更强隔离，而不是仅依赖 ClassLoader</li>
+</ul></div>
+<div class="summary-box"><p><strong>本章总结</strong>：插件系统通过 SPI 建立契约，通过 ClassLoader 隔离实现，通过生命周期管理运行，通过 Tool Registry 进入 Agent，通过统一执行器完成治理，再由插件访问业务系统并把结果回填到 ReAct 循环。</p><p style="margin-bottom:0;"><code>docs/md/draw.io/my-harness-plugin-integration.drawio</code> · <code>docs/md/plugin-design-implementation.md</code></p></div>
+        </div>
+      </div>
+      <nav class="page-nav"><a class="page-nav-card prev" href="ch08-tools.html"><span class="page-nav-label">← 上一章</span><span class="page-nav-title">工具系统：ToolCallExecutor 与 Hook 链</span></a><a class="page-nav-card next" href="ch10-mcp.html"><span class="page-nav-label">→ 下一章</span><span class="page-nav-title">MCP 集成：连接外部工具生态</span></a></nav>
+      <button class="back-to-top" id="backToTop" title="回到顶部" aria-label="回到顶部">↑</button>
+    </main>
+    <aside class="toc-panel" id="tocPanel">
+      <div class="toc-header"><h3 class="toc-title"><span class="toc-title-icon">📋</span>本章目录</h3><span class="toc-count">9 节</span></div>
+      <nav class="toc-nav" id="tocNav"><a class="toc-item" href="#sec-1" data-target="sec-1"><span class="toc-num">9.1</span><span class="toc-text">本章导读</span></a><a class="toc-item" href="#sec-2" data-target="sec-2"><span class="toc-num">9.2</span><span class="toc-text">插件系统的边界与依赖方向</span></a><a class="toc-item" href="#sec-3" data-target="sec-3"><span class="toc-num">9.3</span><span class="toc-text">SPI、Tool 与 PluginContext</span></a><a class="toc-item" href="#sec-4" data-target="sec-4"><span class="toc-num">9.4</span><span class="toc-text">ClassLoader 的作用与边界</span></a><a class="toc-item" href="#sec-5" data-target="sec-5"><span class="toc-num">9.5</span><span class="toc-text">生命周期与运行时状态</span></a><a class="toc-item" href="#sec-6" data-target="sec-6"><span class="toc-num">9.6</span><span class="toc-text">Tool Registry 与统一执行器</span></a><a class="toc-item" href="#sec-7" data-target="sec-7"><span class="toc-num">9.7</span><span class="toc-text">一次对话的完整时序</span></a><a class="toc-item" href="#sec-8" data-target="sec-8"><span class="toc-num">9.8</span><span class="toc-text">插件如何访问业务数据</span></a><a class="toc-item" href="#sec-9" data-target="sec-9"><span class="toc-num">9.9</span><span class="toc-text">设计检查清单</span></a></nav>
+    </aside>
+  </div>
+  <script src="js/highlight.js?v=20260911-1"></script>
+  <script src="js/progress.js?v=20260911-1"></script>
+  <script src="js/flowchart.js?v=20260911-1"></script>
+  <script src="js/quiz.js?v=20260911-1"></script>
+  <script src="js/main.js?v=20260911-1"></script>
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+      const bar = document.getElementById('readingProgress');
+      if (bar) bar.style.width = (pct || 0) + '%';
+    });
+  </script>
+</body>
+</html>

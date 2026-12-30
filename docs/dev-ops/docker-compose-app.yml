@@ -1,0 +1,40 @@
+# docker-compose -f docker-compose-app.yml up -d
+# 在项目根目录用 Dockerfile 构建本地镜像。
+#   docker build -t my-harness:latest .
+version: '3.8'
+services:
+  my-harness:
+    image: my-harness:latest
+    container_name: my-harness
+    restart: on-failure
+    ports:
+      - "8090:8090"
+    environment:
+      - TZ=PRC
+      - SERVER_PORT=8090
+      # LLM 网关配置（对应 harness.llm.deepseek.*，默认指向本机 127.0.0.1:8777 需覆盖）
+      - LLM_API_KEY=${LLM_API_KEY:-${DEEPSEEK_API_KEY:-}}
+      - HARNESS_LLM_DEEPSEEK_BASE_URL=${LLM_BASE_URL:-http://127.0.0.1:8777/v1}
+      - HARNESS_LLM_DEEPSEEK_DEFAULT_MODEL=gpt-5.5
+      # 数据卷说明：standalone(H2) 库文件写入 ./data，插件/工作区/.my-harness 需持久化
+      # 如需切换 MySQL profile（默认 profile），放开 command 覆盖并追加数据源配置：
+      # command: ["java", "-jar", "app.jar", "--spring.profiles.active=mysql"]
+      # - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/my_harness?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      # - SPRING_DATASOURCE_USERNAME=root
+      # - SPRING_DATASOURCE_PASSWORD=123456
+    volumes:
+      - ./data:/app/data
+      - ./plugins:/app/plugins
+      - ./.my-harness:/root/.my-harness
+      - ./workspaces:/app/workspaces
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - my-network
+
+networks:
+  my-network:
+    driver: bridge

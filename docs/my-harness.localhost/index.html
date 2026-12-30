@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="zh-CN" data-page-node-id="wWjTgVarajOEwr3yR5rqSc">
+<head data-page-node-id="wT6LohbTm2pFhZGbdmNyc7">
+  <meta charset="utf-8" data-page-node-id="sIq3863ptRiJhqMbaxklHB">
+  <meta name="viewport" content="width=device-width, initial-scale=1" data-page-node-id="kPHuw3rxDZkShy8UfHorzd">
+  <title>My Harness · 一切皆可插件的 Java Agent 运行时</title>
+  <meta name="description" content="My Harness 以「一切皆可插件」为设计思想的 Java Agent 运行时：ReAct 循环、ClassLoader 动态插拔、任务审批、事件溯源与 Web 控制台。" data-page-node-id="kkZTTIRkwteGAimH7OgEyD">
+  <meta name="keywords" content="My Harness, Java Agent, Agent Harness, ReAct, 插件系统, MCP, 事件溯源, Spring Boot" data-page-node-id="seo-keywords">
+  <meta name="robots" content="index,follow,max-image-preview:large" data-page-node-id="seo-robots">
+  <link rel="canonical" href="http://my-harness.localhost:8091/" data-page-node-id="seo-canonical">
+  <link rel="icon" href="assets/images/whale-logo.png" type="image/png" data-page-node-id="yS08H2e0freI4ncFtFyUHd">
+  <meta property="og:type" content="website" data-page-node-id="CxCeoLtISffKb5jBe8yj0y">
+  <meta property="og:title" content="My Harness · 一切皆可插件的 Java Agent 运行时" data-page-node-id="FiB0FjRj484SFGvxAwLgTo">
+  <meta property="og:site_name" content="My Harness" data-page-node-id="teewlgn6nIwgGnc1b200yG">
+  <meta property="og:locale" content="zh_CN" data-page-node-id="seo-og-locale">
+  <meta property="og:description" content="一切皆可插件的 Java Agent 运行时：ReAct 循环、ClassLoader 动态插拔、任务审批、事件溯源与 Web 控制台。" data-page-node-id="uIvxoWXmRznD5qhSi1mbQ5">
+  <meta property="og:url" content="http://my-harness.localhost:8091/" data-page-node-id="seo-og-url">
+  <meta property="og:image" content="http://my-harness.localhost:8091/assets/images/harness-chat.png" data-page-node-id="UO2aCjGNIWnZY03BCDmuVj">
+  <meta property="og:image:alt" content="My Harness 控制台" data-page-node-id="seo-og-image-alt">
+  <meta name="twitter:card" content="summary_large_image" data-page-node-id="seo-twitter-card">
+  <meta name="twitter:title" content="My Harness · 一切皆可插件的 Java Agent 运行时" data-page-node-id="seo-twitter-title">
+  <meta name="twitter:description" content="一切皆可插件的 Java Agent 运行时：ReAct 循环、工具系统、审批治理与 Web 控制台。" data-page-node-id="seo-twitter-description">
+  <meta name="twitter:image" content="http://my-harness.localhost:8091/assets/images/harness-chat.png" data-page-node-id="seo-twitter-image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "My Harness",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Java 17",
+    "description": "以插件扩展能力的 Java Agent 运行时，提供 ReAct 循环、工具系统、审批治理、事件溯源与 Web 控制台。",
+    "url": "http://my-harness.localhost:8091/",
+    "image": "http://my-harness.localhost:8091/assets/images/harness-chat.png",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"}
+  }
+  </script>
+  <link rel="stylesheet" href="assets/css/home.css?v=20260920" data-page-node-id="ECzUvrf2wyPmpE9lkIhK3L">
+</head>
+<body data-page-node-id="W6Hl1mxOZjjYUOc1Iq6ObC">
+  <div class="ambient" aria-hidden="true" data-page-node-id="DbFCpoj3nsqr3cJQbn7otR"></div>
+
+  <header class="site-header" id="top" data-page-node-id="vLZqkGxNdYzJnsMsZF0Iq3">
+    <div class="container-wide header-inner" data-page-node-id="ck6ojnD6Do94EsqvBVANtd">
+      <a class="brand" href="/index.html" title="回到首页" data-page-node-id="sYoF1JX4zxftH3zCnVpa1c">
+        <span class="brand-mark" data-page-node-id="xNoAjax8GbFTJ7yeilPADy"><img src="assets/images/whale-logo.png" alt="My Harness" data-page-node-id="H9FbJX51R6WCRElOOkgCb1"></span>
+        <span class="brand-text" data-page-node-id="vFLOUWuJEqGpeUY55UlcOi">
+          <strong data-page-node-id="SwaFDNyDhS4V92eVBtnXW9">My Harness</strong>
+          <small data-page-node-id="dNBjcGlgHAkLL0IVp5g6P5">Java Agent Harness</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主导航" data-page-node-id="ZuPxyALLrJIH4gLGKaW2ZL">
+        <a href="#desktop" data-page-node-id="nav-desktop-dl">桌面端</a>
+        <a href="#runtime" data-page-node-id="GTSM38SjCUSgj5xQGAErUl">运行时</a>
+        <a href="#plugins" data-page-node-id="7MiPFAizzpwpwJFoMJN5dc">插件社区</a>
+        <a href="/docs.html" data-page-node-id="oJaED0UgCos8isA8CXCylA">使用教程</a>
+        <a href="/document/index.html" target="_blank" rel="noopener" data-page-node-id="lvfYknQES6pJsIzq24jqCc">学习教程</a>
+      </nav>
+      <div class="header-actions" data-page-node-id="BjnR2FApZND0KXAf9qGJm1">
+        <button class="menu-button" type="button" aria-expanded="false" aria-controls="mobileNav" data-page-node-id="8sEQP9IFazHJVEMGTM4xlj">菜单</button>
+      </div>
+    </div>
+    <div class="container" data-page-node-id="YjMJTNjTWvHnju9zIVpZ4q">
+      <div class="mobile-nav" id="mobileNav" data-page-node-id="WBShETt2mssty9T5PFIwN0">
+        <a href="#runtime" data-page-node-id="pD32pM6CzL6yvuYBizVBAY">运行时</a>
+        <a href="#plugins" data-page-node-id="xJIG7ykvWINhOjBmVhrzXm">插件社区</a>
+        <a href="/docs.html" data-page-node-id="8M3qEJJuMzuVHXBgvERJym">使用教程</a>
+        <a href="/document/index.html" target="_blank" rel="noopener" data-page-node-id="i61f47jtppbvBCHSb2Yymc">学习教程</a>
+      </div>
+    </div>
+  </header>
+
+  <main data-page-node-id="CMNpCbgEpD46f3ePfscoJn">
+
+    <!-- Hero -->
+    <section class="hero" data-page-node-id="0dqGY9UBbArExqoUEDEyrx">
+      <div class="container-wide hero-grid" data-page-node-id="jEw8J78GxY3eijKky79QjV">
+        <div class="hero-copy" data-page-node-id="L7h4ktvnaHq9yd2PDY3XTX">
+          <div class="hero-brandline reveal" data-page-node-id="K6FN6Y2SL5QG0MwLRTztNM">
+            <span class="status-dot" data-page-node-id="Msh6eU1YryhZJhjDiBvJxn"></span>
+            My Harness · JAVA 17 · SPRING BOOT 3.3
+          </div>
+          <h1 class="reveal" data-page-node-id="EqrrAcNpWdjalgXgPYIFs3">My Harness<br data-page-node-id="7gbSytJC7xpyPZ5xbgSsnq"><span class="gradient-text" data-page-node-id="vxIeqvFsHFePX3IZ1NYzbD">一切皆可插件的 Agent 运行时</span></h1>
+          <p class="hero-lede reveal" data-page-node-id="CW0tIlaBpi0iDppNXcJHGM">
+            以「一切皆可插件」为设计思想：ReAct 循环、工具系统、审批治理与事件溯源构成运行时内核；能力边界由插件无限扩展——Java Native 基于 ClassLoader 隔离加载、动态插拔，Node Bridge 与 MCP 生态即装即用。
+          </p>
+          <div class="hero-actions reveal" data-page-node-id="5GKeAG7brccaJL9unhiF1d">
+            <a class="btn btn-primary btn-lg" href="#desktop" data-page-node-id="hero-desktop-dl">桌面端示意</a>
+            <a class="btn btn-lg" href="#deploy" data-page-node-id="5XUKm44scWC3knNXG2gDNI">一键启动体验</a>
+            <a class="btn btn-ghost btn-lg" href="/runtime.html" data-page-node-id="Rzy3Nk4XXuB7KA7ZE5K1br">探索运行时 →</a>
+          </div>
+          <dl class="hero-stats reveal" data-page-node-id="0pHoyO0lsYAPEyGiMcGg1X">
+            <div data-page-node-id="dUSRBhsul5Y9Hs2yAm075p"><dt data-page-node-id="zMLsJ7g6gQE3Wck2cjC3Yt">1</dt><dd data-page-node-id="nvF2110benOQv15QDSWhoY">条命令启动完整运行时</dd></div>
+            <div data-page-node-id="jC6f8OXyt819naKldUKVXP"><dt data-page-node-id="LaXgwzWt8MFhzDrP7IHu46">3</dt><dd data-page-node-id="ISfskYUCckdav9Ov8PBfWM">插件模式 · Java / Node / MCP</dd></div>
+            <div data-page-node-id="pu1AXJSTHXXYl3TiSWt33s"><dt data-page-node-id="CG4r1aTvLm81DAloIkqdsR">50<span class="stat-unit" data-page-node-id="Ot2mNQxWxo8LzcNzFU4F1d">步</span></dt><dd data-page-node-id="9SQNPDcUObyjhicnSmkc6X">单 Turn ReAct 循环上限</dd></div>
+            <div data-page-node-id="0Lq8E8oNjtxVn2XM0WHOcH"><dt data-page-node-id="7aw7fb07X78WG7GuHpSb2E">100<span class="stat-unit" data-page-node-id="R48ogVHqXDrxs4N6Ajj2XC">%</span></dt><dd data-page-node-id="MTQZ7FWh7bsinHwQOlaG6O">会话事件可回放审计</dd></div>
+          </dl>
+        </div>
+
+        <!-- 右侧：Harness 分层架构图 -->
+        <div class="hero-arch reveal" data-page-node-id="soydNz0L70fFNy7Hf8Jf7P">
+          <div class="hero-arch-caption" data-page-node-id="yzzLTBoacBtzV4NwxPp5PR">Harness 六层架构 · DDD 六边形</div>
+          <svg viewBox="0 0 460 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Harness 六层架构示意" data-page-node-id="iuKWDdXrAEcGCDkWadleHP">
+            <defs data-page-node-id="KxrXOhjXuakuzpiqjXiW1u">
+              <linearGradient id="lgPurple" x1="0" y1="0" x2="1" y2="1" data-page-node-id="t79fwu0j08CBWvllVzoGoy">
+                <stop offset="0%" stop-color="#a5b4fc" data-page-node-id="KNC1oB2kqy4EGORTuOvHCc"/><stop offset="100%" stop-color="#6366f1" data-page-node-id="ZpOMAouysM2VoCOYwpNMrh"/>
+              </linearGradient>
+              <linearGradient id="lgBlue" x1="0" y1="0" x2="1" y2="1" data-page-node-id="U7ZypPbyDBKqJ02XMnHdQ7">
+                <stop offset="0%" stop-color="#7dd3fc" data-page-node-id="3Xfct7FQDuxLMHaTOC5Psi"/><stop offset="100%" stop-color="#0ea5e9" data-page-node-id="BYxfDSv9VDm1IYhP2b0lMg"/>
+              </linearGradient>
+              <linearGradient id="lgAmber" x1="0" y1="0" x2="1" y2="1" data-page-node-id="YQiRaXWp9x66z1actIcLTd">
+                <stop offset="0%" stop-color="#fcd34d" data-page-node-id="zJekLQmTgkyB0bbIcY4JFa"/><stop offset="100%" stop-color="#f59e0b" data-page-node-id="7DTjak8im9vjmA8U89KbH4"/>
+              </linearGradient>
+              <linearGradient id="lgPink" x1="0" y1="0" x2="1" y2="1" data-page-node-id="wu4MtFGAXAsKVvfzg1ofMj">
+                <stop offset="0%" stop-color="#f9a8d4" data-page-node-id="Llag9rMMIGWpYS38FoGdSx"/><stop offset="100%" stop-color="#ec4899" data-page-node-id="taieAAw65M4HmF1wkJkyvP"/>
+              </linearGradient>
+              <linearGradient id="lgSlate" x1="0" y1="0" x2="1" y2="1" data-page-node-id="EPCBIRt7zJ1jBDofhO1qMh">
+                <stop offset="0%" stop-color="#cbd5e1" data-page-node-id="Y3WSUINCLDOwDMKOGhRHLi"/><stop offset="100%" stop-color="#64748b" data-page-node-id="doIgf9asDwBwLAuBRrF4do"/>
+              </linearGradient>
+              <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%" data-page-node-id="GZq492xQ6DHC6pjdTxe920">
+                <feGaussianBlur stdDeviation="6" in="SourceAlpha" data-page-node-id="KHQ0SEIJH8TObJ9FSvVBQO"/>
+                <feOffset dy="4" data-page-node-id="6CSdp2EvXBh11RGlrbt0q1"/>
+                <feComponentTransfer data-page-node-id="SpwNx5VyFhK4jVRKSwJ0BZ"><feFuncA type="linear" slope="0.16" data-page-node-id="u86PhSgt359JyyVlMOyGVd"/></feComponentTransfer>
+                <feMerge data-page-node-id="iSOqq8TiH6Ir8pkBDvqZe9"><feMergeNode data-page-node-id="IVuMLQudeeCwAL3GbPhnds"/><feMergeNode in="SourceGraphic" data-page-node-id="vuhMSiamEYJ4l9tbbCM46f"/></feMerge>
+              </filter>
+              <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto" data-page-node-id="UxE7XVHXGuaK6v0lLRufxT">
+                <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8" data-page-node-id="tYY3EsWDG2FMzFiKO5YHfc"/>
+              </marker>
+            </defs>
+
+            <!-- 背景柔光圆 -->
+            <circle cx="80" cy="60" r="60" fill="url(#lgPurple)" opacity="0.10" data-page-node-id="L9MkGoq8dDnpdDNb4cH8CC"/>
+            <circle cx="400" cy="300" r="70" fill="url(#lgBlue)" opacity="0.10" data-page-node-id="Bcl4xktg8sH91h5nUDx2Ql"/>
+
+            <!-- ① Trigger -->
+            <g filter="url(#softShadow)" data-page-node-id="G9kdkhdYcAgWqAIgAWul04">
+              <rect x="150" y="20" width="160" height="44" rx="10" fill="white" stroke="#cbd5e1" stroke-width="1" data-page-node-id="riOQYzB4ASvgpSBmIA5XHL"/>
+              <rect x="150" y="20" width="4" height="44" rx="2" fill="url(#lgPurple)" data-page-node-id="l7hg4lPf9FNsLdbAHEKqfm"/>
+              <text x="180" y="40" font-size="13" font-weight="700" fill="#0f172a" data-page-node-id="mKpXLv0qL9HpkIH78VcB55">Trigger</text>
+              <text x="180" y="56" font-size="10.5" fill="#64748b" data-page-node-id="OewEoABMrCrwSTtYv2WHt9">REST + SSE 控制台</text>
+            </g>
+            <text x="80" y="48" font-size="10.5" font-weight="700" fill="#64748b" data-page-node-id="MAGbelM3i8lkI3cSMuOCkC">①</text>
+
+            <!-- ② API/Case -->
+            <g filter="url(#softShadow)" data-page-node-id="bZxy588HtXhzEg39FL3k1r">
+              <rect x="150" y="84" width="160" height="44" rx="10" fill="white" stroke="#cbd5e1" stroke-width="1" data-page-node-id="Aa1nv4E4QqVPbp0AYJYEHC"/>
+              <rect x="150" y="84" width="4" height="44" rx="2" fill="url(#lgBlue)" data-page-node-id="SyL2bbtjPqyNmX62pqwk8F"/>
+              <text x="180" y="104" font-size="13" font-weight="700" fill="#0f172a" data-page-node-id="aGYaf4AJCKoHIksxOrL0Av">API / Case</text>
+              <text x="180" y="120" font-size="10.5" fill="#64748b" data-page-node-id="Gr9IuWB3C8oZ8qccDgrsFC">CQRS + 责任链策略</text>
+            </g>
+            <text x="80" y="112" font-size="10.5" font-weight="700" fill="#64748b" data-page-node-id="QQ9NEOFcnPBdl8itiT31Ke">②</text>
+
+            <!-- ③ Domain 核心 -->
+            <g filter="url(#softShadow)" data-page-node-id="EUFPeIO3e3r9RL23EPtrAU">
+              <rect x="130" y="148" width="200" height="50" rx="12" fill="url(#lgPurple)" opacity="0.95" data-page-node-id="CaRu0AfEJKhsnpgIIu6DrM"/>
+              <text x="230" y="170" font-size="14" font-weight="800" fill="white" text-anchor="middle" data-page-node-id="7yFZiymHhQQBvXdJNy1NGj">Domain（核心）</text>
+              <text x="230" y="187" font-size="11" fill="rgba(255,255,255,0.85)" text-anchor="middle" data-page-node-id="DqLMgHTOjAbnI4clrS0hYv">ReactLoopAgent · SessionLog</text>
+            </g>
+            <text x="78" y="178" font-size="10.5" font-weight="700" fill="#64748b" data-page-node-id="EBvFXOMfHApTsJA8vUGeDc">③</text>
+
+            <!-- ④ Types SPI -->
+            <g filter="url(#softShadow)" data-page-node-id="cnXPSmxaGN2KCZgGiHRopj">
+              <rect x="150" y="216" width="160" height="44" rx="10" fill="white" stroke="#cbd5e1" stroke-width="1" data-page-node-id="1wdCXDjboUo7RGB0iR62Ml"/>
+              <rect x="150" y="216" width="4" height="44" rx="2" fill="url(#lgAmber)" data-page-node-id="DEI6g2E5BcNwEZAOOBy6HE"/>
+              <text x="180" y="236" font-size="13" font-weight="700" fill="#0f172a" data-page-node-id="c1dHafd5Hesfu8FA3ZM6dZ">Types (SPI)</text>
+              <text x="180" y="252" font-size="10.5" fill="#64748b" data-page-node-id="svWfgvrLeWcXMCsIN3fh2D">端口与可插拔接口</text>
+            </g>
+            <text x="78" y="244" font-size="10.5" font-weight="700" fill="#64748b" data-page-node-id="CrCVktUYwcNeBmhSrN0D1t">④</text>
+
+            <!-- ⑤ Plugins -->
+            <g filter="url(#softShadow)" data-page-node-id="5odGAcQHkYvAUDSxcsiKXq">
+              <rect x="60" y="288" width="160" height="44" rx="10" fill="white" stroke="#cbd5e1" stroke-width="1" data-page-node-id="GV7eEUrroA4h3lNcs0gEch"/>
+              <rect x="60" y="288" width="4" height="44" rx="2" fill="url(#lgPink)" data-page-node-id="59NLw9HR9v23pF8SpWjSpP"/>
+              <text x="90" y="308" font-size="13" font-weight="700" fill="#0f172a" data-page-node-id="P1zxJuu2aBp6SMm29obua5">Plugins</text>
+              <text x="90" y="324" font-size="10.5" fill="#64748b" data-page-node-id="iT98Ir1zKmVI0HSAl2z1uB">Java JAR · Node Sidecar · MCP</text>
+            </g>
+            <text x="40" y="316" font-size="10.5" font-weight="700" fill="#64748b" data-page-node-id="KYx9blOHC4mlINLFCcYfpR">⑤</text>
+
+            <!-- ⑥ Infrastructure -->
+            <g filter="url(#softShadow)" data-page-node-id="FNsNzoD33dspMtqo2LBHps">
+              <rect x="240" y="288" width="160" height="44" rx="10" fill="white" stroke="#cbd5e1" stroke-width="1" data-page-node-id="mWeUWsqOk7eI32CXIiPdtG"/>
+              <rect x="240" y="288" width="4" height="44" rx="2" fill="url(#lgSlate)" data-page-node-id="m7fp0f1IRlae6KeIicEPYd"/>
+              <text x="270" y="308" font-size="13" font-weight="700" fill="#0f172a" data-page-node-id="UDCHH43OJiIcBDNGMJQFNH">Infrastructure</text>
+              <text x="270" y="324" font-size="10.5" fill="#64748b" data-page-node-id="VsjMZ4ab1cOFCA4JqcOvwA">MyBatis · LLM · Shell</text>
+            </g>
+            <text x="416" y="316" font-size="10.5" font-weight="700" fill="#64748b" data-page-node-id="ZPCv0z5eq4dj8wttfny4Tg">⑥</text>
+
+            <!-- 箭头连线 -->
+            <line x1="230" y1="64"  x2="230" y2="80"  stroke="#94a3b8" stroke-width="1.4" marker-end="url(#ah)" data-page-node-id="EaqMtaSHqgwVsEb1ChsUnt"/>
+            <line x1="230" y1="128" x2="230" y2="144" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#ah)" data-page-node-id="PL6JIvEMcoBtGpG81ay5l3"/>
+            <line x1="230" y1="198" x2="230" y2="212" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#ah)" data-page-node-id="8SgomP2ezZCHBDu6Uz9l1M"/>
+            <line x1="200" y1="260" x2="160" y2="284" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#ah)" data-page-node-id="u9PwhmwIgYeLq7FuOI1IVH"/>
+            <line x1="260" y1="260" x2="300" y2="284" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#ah)" data-page-node-id="TawWDulnqzcuhEuzroqXsT"/>
+          </svg>
+          <div class="hero-arch-note" data-page-node-id="1imAICIVknYCYfSMDPrLzV">依赖方向永远指向 <code data-page-node-id="ZgIAQNPOjqEKKazNQD26ly">Domain</code> 核心 · 插件只依赖轻量 <code data-page-node-id="ycJWNVJznlxKSHV7cDADuo">Types</code> 契约</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 桌面应用示意 -->
+    <section class="section" id="desktop">
+      <div class="container">
+        <div class="desktop-panel reveal">
+          <div class="desktop-copy">
+            <span class="section-tag">Desktop App</span>
+            <h2>My Harness<br><span class="gradient-text">桌面工作台示意</span></h2>
+            <p class="desktop-lede">从单个智能体的编码和文档任务，到多个智能体分工协作，下图展示了桌面工作台的交互思路。当前学习项目提供 Java 服务端与 Web 控制台，不包含桌面安装包。</p>
+            <div class="desktop-actions">
+              <a class="btn btn-primary btn-lg" href="#deploy">启动本地控制台</a>
+            </div>
+            <ul class="desktop-platforms" aria-label="支持平台">
+              <li>macOS Apple Silicon</li>
+              <li>macOS Intel</li>
+              <li>Windows x64</li>
+              <li>Linux x64</li>
+            </ul>
+            <p class="desktop-note">本地启动后，在控制台的「设置 → 模型设置」中配置模型。</p>
+          </div>
+
+          <!-- 桌面端窗口示意 -->
+          <div class="desktop-visual" aria-hidden="true">
+            <svg viewBox="0 0 520 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="My Harness Desktop 桌面端界面示意">
+              <defs>
+                <linearGradient id="dskPurple" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#a5b4fc"/><stop offset="100%" stop-color="#6366f1"/>
+                </linearGradient>
+                <linearGradient id="dskSky" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0ea5e9"/>
+                </linearGradient>
+                <linearGradient id="dskCyan" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#67e8f9"/><stop offset="100%" stop-color="#06b6d4"/>
+                </linearGradient>
+                <filter id="dskShadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="8" in="SourceAlpha"/>
+                  <feOffset dy="6"/>
+                  <feComponentTransfer><feFuncA type="linear" slope="0.16"/></feComponentTransfer>
+                  <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+                <clipPath id="dskWinClip"><rect x="24" y="14" width="472" height="336" rx="18"/></clipPath>
+              </defs>
+
+              <!-- 背景柔光 -->
+              <circle cx="70" cy="60" r="56" fill="url(#dskPurple)" opacity="0.12"/>
+              <circle cx="462" cy="330" r="64" fill="url(#dskSky)" opacity="0.12"/>
+
+              <!-- 窗口 -->
+              <g filter="url(#dskShadow)">
+                <rect x="24" y="14" width="472" height="336" rx="18" fill="#ffffff" stroke="#e6eaf2"/>
+              </g>
+
+              <g clip-path="url(#dskWinClip)">
+                <!-- 标题栏 -->
+                <circle cx="50" cy="36" r="5.5" fill="#f87171"/>
+                <circle cx="70" cy="36" r="5.5" fill="#fbbf24"/>
+                <circle cx="90" cy="36" r="5.5" fill="#34d399"/>
+                <text x="260" y="41" font-size="12" font-weight="600" fill="#94a3b8" text-anchor="middle">My Harness Desktop</text>
+                <line x1="24" y1="56" x2="496" y2="56" stroke="#eef1f7"/>
+
+                <!-- 侧边栏 -->
+                <rect x="24" y="56" width="132" height="294" fill="#f6f8fc"/>
+                <rect x="38" y="74" width="104" height="30" rx="9" fill="url(#dskPurple)" opacity="0.92"/>
+                <text x="90" y="93" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">数字人 · 助手</text>
+                <rect x="38" y="116" width="104" height="22" rx="8" fill="#ffffff" stroke="#e6eaf2"/>
+                <text x="48" y="131" font-size="9.5" fill="#64748b">编码助手会话</text>
+                <rect x="38" y="146" width="104" height="22" rx="8" fill="#ffffff" stroke="#e6eaf2"/>
+                <text x="48" y="161" font-size="9.5" fill="#64748b">draw.io 绘图</text>
+                <rect x="38" y="176" width="104" height="22" rx="8" fill="#ffffff" stroke="#e6eaf2"/>
+                <text x="48" y="191" font-size="9.5" fill="#64748b">协作房间 · A2A</text>
+                <rect x="38" y="206" width="104" height="22" rx="8" fill="#ffffff" stroke="#e6eaf2"/>
+                <text x="48" y="221" font-size="9.5" fill="#64748b">Excel 数据处理</text>
+
+                <!-- 主区：对话流 -->
+                <rect x="330" y="92" width="140" height="40" rx="11" fill="url(#dskSky)" opacity="0.9"/>
+                <text x="340" y="108" font-size="9.5" fill="#ffffff">帮我生成一份周报</text>
+                <text x="340" y="122" font-size="9.5" fill="#ffffff">文档（Word）</text>
+
+                <rect x="180" y="146" width="220" height="52" rx="11" fill="#f6f8fc" stroke="#e6eaf2"/>
+                <circle cx="198" cy="163" r="7" fill="url(#dskPurple)"/>
+                <text x="212" y="167" font-size="9.5" fill="#334155">好的，已生成周报文档</text>
+                <rect x="212" y="176" width="150" height="12" rx="6" fill="#e2e8f0"/>
+
+                <!-- 工具卡 -->
+                <rect x="180" y="210" width="220" height="30" rx="9" fill="#ffffff" stroke="#e6eaf2"/>
+                <rect x="188" y="217" width="16" height="16" rx="5" fill="url(#dskCyan)"/>
+                <text x="212" y="229" font-size="9" fill="#64748b">week-report.docx · 资源插件</text>
+
+                <rect x="180" y="252" width="180" height="26" rx="9" fill="#ecfdf5" stroke="#a7f3d0"/>
+                <text x="192" y="269" font-size="9" fill="#047857">✓ 工具调用已通过审批</text>
+
+                <!-- 输入框 -->
+                <rect x="180" y="300" width="240" height="32" rx="10" fill="#ffffff" stroke="#d8dfec"/>
+                <text x="192" y="320" font-size="9" fill="#94a3b8">输入消息，Enter 发送…</text>
+                <rect x="392" y="306" width="20" height="20" rx="7" fill="url(#dskPurple)"/>
+                <path d="M398 316 l4 4 l8 -8" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+
+              <!-- 浮动徽标 -->
+              <g filter="url(#dskShadow)">
+                <rect x="322" y="10" width="152" height="34" rx="17" fill="#ffffff" stroke="#e6eaf2"/>
+                <circle cx="342" cy="27" r="7" fill="url(#dskSky)"/>
+                <text x="356" y="31" font-size="10.5" font-weight="600" fill="#0f172a">内置 Java 17 Runtime</text>
+              </g>
+              <g filter="url(#dskShadow)">
+                <rect x="34" y="322" width="150" height="34" rx="17" fill="#ffffff" stroke="#e6eaf2"/>
+                <circle cx="54" cy="339" r="7" fill="url(#dskCyan)"/>
+                <text x="68" y="343" font-size="10.5" font-weight="600" fill="#0f172a">零依赖 · 装完即用</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="desktop-features reveal">
+          <article class="desktop-feature">
+            <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span>
+            <h3>零依赖开箱即用</h3>
+            <p>内置 Temurin JRE 17 与 Spring Boot 服务端，不要求安装 JDK、MySQL，数据落在本地应用目录。</p>
+          </article>
+          <article class="desktop-feature">
+            <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <h3>数字人协作团队</h3>
+            <p>单数字人多场景工作；多数字人经 mh.v1 / A2A 双协议接入，Planner 自动分工编排任务。</p>
+          </article>
+          <article class="desktop-feature">
+            <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.7 2.7-2-2 2.7-2.7z"/></svg></span>
+            <h3>五类资源插件</h3>
+            <p>Word / Excel / Markdown / ECharts / draw.io 产物生成，消息内直接预览、编辑与另存。</p>
+          </article>
+          <article class="desktop-feature">
+            <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="4"/></svg></span>
+            <h3>扩展与自动更新</h3>
+            <p>Skills、MCP Servers、CLI 命令随需扩展；发现新版本可在应用内一键下载安装并重启。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Deploy & Quickstart：标签切换展示 -->
+    <section class="section section-soft" id="deploy">
+      <span id="quickstart" aria-hidden="true"></span>
+      <div class="container">
+        <div class="section-head center reveal">
+          <span class="section-tag">Quickstart</span>
+          <h2>最简便的部署与体验路径</h2>
+          <p>可在项目根目录构建本地镜像或 JAR。接入商城案例还需自行准备商城镜像。详细步骤见 <a class="inline-link" href="/docs.html#ops">部署与安全</a>。</p>
+        </div>
+        <div class="deploy-tabs reveal" role="tablist" aria-label="部署方式切换">
+          <button class="deploy-tab active" type="button" role="tab" aria-selected="true" data-tab="onekey"><span class="step-no">1</span>一键使用 · 单容器启动</button>
+          <button class="deploy-tab" type="button" role="tab" aria-selected="false" data-tab="jar"><span class="step-no">2</span>本地 JAR · 无 Docker</button>
+          <button class="deploy-tab" type="button" role="tab" aria-selected="false" data-tab="bundle"><span class="step-no">3</span>插件安装 · 标准部署包</button>
+        </div>
+        <div class="deploy-tab-panel active" data-tab-panel="onekey" role="tabpanel">
+          <div class="quickstart-grid is-single">
+            <article class="card quick-card">
+              <div class="quick-card-head">
+                <h3><span class="step-no">1</span>一键使用 · 启动运行时</h3>
+                <button class="copy-btn" type="button" data-copy-target="code-onekey">复制脚本</button>
+              </div>
+              <p>单容器最小体验，打开 <code>http://localhost:8090</code> 即可进入控制台。</p>
+              <div class="codebox">
+                <pre><code id="code-onekey">docker build -t my-harness:latest .
+docker run -d \
+  --name my-harness-web \
+  -p 8090:8090 \
+  my-harness:latest</code></pre>
+              </div>
+              <p class="quick-tip">适合最快体验；需要持久化数据、插件与配套案例时，请切换到「插件安装 · 标准部署包」。</p>
+              <p class="quick-tip"><strong>部署后配置模型：</strong>打开 Harness，进入「设置 → 模型设置 → 添加模型」，填写模型服务地址、模型名称和 API Key，保存后即可开始对话。</p>
+            </article>
+          </div>
+        </div>
+        <div class="deploy-tab-panel" data-tab-panel="jar" role="tabpanel" hidden>
+          <div class="quickstart-grid is-single">
+            <article class="card quick-card">
+              <div class="quick-card-head">
+                <h3><span class="step-no">1</span>本地 JAR · 一键启动</h3>
+                <button class="copy-btn" type="button" data-copy-target="code-local-jar">复制步骤</button>
+              </div>
+              <p>在项目根目录使用 JDK 17 和 Maven 构建，使用 H2 文件库，无需 Docker 和 MySQL。</p>
+              <div class="codebox">
+                <pre><code id="code-local-jar">mvn clean package -DskipTests
+bash docs/my-harness.localhost/scripts/start-local-jar.sh</code></pre>
+              </div>
+              <p class="quick-tip">可设置 <code>JAR_PATH</code> 指定其他 JAR 的完整路径。</p>
+              <p class="quick-tip"><strong>部署后配置模型：</strong>打开 Harness，进入「设置 → 模型设置 → 添加模型」，填写模型服务地址、模型名称和 API Key，保存后即可开始对话。</p>
+            </article>
+          </div>
+        </div>
+        <div class="deploy-tab-panel" data-tab-panel="bundle" role="tabpanel" hidden>
+          <div class="quickstart-grid">
+            <article class="card quick-card">
+              <div class="quick-card-head">
+                <h3><span class="step-no">1</span>启动标准部署包</h3>
+                <button class="copy-btn" type="button" data-copy-target="code-deploy">复制脚本</button>
+              </div>
+              <p>执行标准部署脚本，拉起 Harness 与 2D Weekend Mall，并持久化数据、插件和存储目录。</p>
+              <div class="codebox">
+                <pre><code id="code-deploy"># 在项目根目录执行，另需准备商城镜像并指定 MALL_IMAGE
+docker build -t my-harness:latest .
+bash docs/my-harness.localhost/scripts/deploy-standard.sh</code></pre>
+              </div>
+              <p class="quick-tip"><a class="inline-link" href="/scripts/deploy-standard.sh" download>下载标准部署脚本</a>；脚本默认使用商城服务令牌 <code>mall-internal-demo-token</code>，可通过环境变量覆盖。</p>
+              <p class="quick-tip"><strong>部署后配置模型：</strong>打开 Harness，进入「设置 → 模型设置 → 添加模型」，填写模型服务地址、模型名称和 API Key，保存后再开始对话。</p>
+            </article>
+            <article class="card quick-card">
+              <div class="quick-card-head">
+                <h3><span class="step-no">2</span>安装商城插件 JAR</h3>
+                <button class="copy-btn" type="button" data-copy-target="code-plugin-upload">复制步骤</button>
+              </div>
+              <p>使用项目内的商城插件，在 My Harness 的插件管理页面上传并启用。</p>
+              <div class="codebox">
+                <pre><code id="code-plugin-upload">本地文件：
+plugins/mall-weekend-assistant.jar
+
+打开 http://127.0.0.1:8090
+设置 -> 插件管理 -> 选择 JAR -> 安装并启用</code></pre>
+              </div>
+              <p class="quick-tip">商城地址：<code>http://127.0.0.1:18080</code>；商城服务令牌必须与环境变量 MALL_SERVICE_TOKEN 一致。</p>
+            </article>
+          </div>
+        </div>
+        <div class="quickstart-actions reveal">
+          <a class="btn btn-primary" href="/docs.html#ops">查看部署与安全（含 MySQL 库表导入）</a>
+          <a class="btn btn-ghost" href="/scripts/deploy-standard.sh" download>下载标准部署脚本</a>
+          <a class="btn btn-ghost" href="/docs.html#ops" target="_blank" rel="noreferrer">查看本地部署教程 ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Runtime -->
+    <section class="section" id="runtime" data-page-node-id="l0J1XFYkpsqHBHjOOw1E2d">
+      <div class="container" data-page-node-id="oAa6XQrOZHVtQdN545OAV9">
+        <div class="section-head center reveal" data-page-node-id="0fcCmmuQa3ZFssJ8OjEagD">
+          <span class="section-tag" data-page-node-id="tNFelyAPU13J7awZaBXu90">Runtime</span>
+          <h2 data-page-node-id="zsKONnHdV62KEifbcOUBl7">单实例可运行，扩展即插即用</h2>
+          <p data-page-node-id="3CEzvM7uEGPxTIe68u9WZq">面向本地智能体工作台、企业内部扩展平台与任务自动化系统。当前定位是单实例运行时，而非分布式多租户 SaaS。</p>
+        </div>
+        <div class="feature-grid" data-page-node-id="8THFqmLbOSKKttHe2WHq3Y">
+          <article class="card reveal" data-page-node-id="rsF6WXNbV2ZxrePwUgl9Lx"><span class="feature-icon" data-page-node-id="qOjkBmXXHaBoyDD1NcnP5l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="wVop2zbUyV6Bhl0PltQ6M1"><path d="M21 12a9 9 0 1 1-2.64-6.36" data-page-node-id="iNn9Wb9EclPvGo2VDybFPA"/><path d="M21 3v6h-6" data-page-node-id="IEA1NeookHxqFW3HlD1v67"/></svg></span><h3 data-page-node-id="NtuxdGmiGzyxAdmBamxgBH">ReAct 循环</h3><p data-page-node-id="aJ50rjV7PfGNhkh7YcFYSH">ReactLoopAgent 驱动模型输出、工具调用、结果回填与续步，单 turn 上限 50 步。</p></article>
+          <article class="card reveal" data-page-node-id="xjs2GZAWUVn6FS9TxgILc8"><span class="feature-icon" data-page-node-id="yEzLXEUAsnqKC6JkDla6tM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="7ifAwCLU48iJHhlmE5b98u"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.7 2.7-2-2 2.7-2.7z" data-page-node-id="lnB1AzFUQmEVxVRZMXgwlM"/></svg></span><h3 data-page-node-id="tGdbApF8XwfyZmneGu8RZX">真实工具系统</h3><p data-page-node-id="ap1FhPzqlovWYm7yNSADyk">内置文件、Shell、Web 搜索/抓取和用户提问工具；统一 ToolCallExecutor，并支持 PRE/POST Hook。</p></article>
+          <article class="card reveal" data-page-node-id="iylbTTt8Z5ZrmAz8QCGWM5"><span class="feature-icon" data-page-node-id="KLlvPGKlETIL30YHAkEHF5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="ubQ6F8l6bhCxTM4yuO6gmq"><path d="M9 3H5a2 2 0 0 0-2 2v4m18 0V5a2 2 0 0 0-2-2h-4m0 18h4a2 2 0 0 0 2-2v-4M3 15v4a2 2 0 0 0 2 2h4" data-page-node-id="XNoMkQ0Xhu6IL63zVeSC6O"/></svg></span><h3 data-page-node-id="CcR9Ctj4R8sVnkj7QhMVkb">双模式插件</h3><p data-page-node-id="0954OxkGKlWEkAuveYDAjD">Java Native 使用 URLClassLoader 隔离，Node Bridge 使用 sidecar JSON-RPC，另支持 MCP stdio 工具。</p></article>
+          <article class="card reveal" data-page-node-id="sWmzEsh4Puf3m7hUeamVRb"><span class="feature-icon" data-page-node-id="sUoy4ysvzuvPuuir5XhUDA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="LmhcrmisHSyaHSe2ZoBHFg"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z" data-page-node-id="Gc6zMeo260wh6f4TTykQHw"/><path d="m9 12 2 2 4-4" data-page-node-id="GdSlqE6yQ0LtG2c5v6gazq"/></svg></span><h3 data-page-node-id="M6Zabfd0lHKPI5KNELkfan">权限与审批</h3><p data-page-node-id="ooTGVCjF4a7uMmspbuG6m9">提交期权限矩阵评估，高风险 Shell、写文件、插件和子进程默认进入人工审批。</p></article>
+          <article class="card reveal" data-page-node-id="SqKwO4nEii6PBrQ9ZUHhEW"><span class="feature-icon" data-page-node-id="yFCDZtR2uxWFzy4bWCoinA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="jTljRbFKeMNFiCYVoxAoaY"><ellipse cx="12" cy="5" rx="8" ry="3" data-page-node-id="Lo1WzBTGSCNazhDSUCHdIo"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5" data-page-node-id="BOO5XJR2G5HjS2eBeVBOuX"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" data-page-node-id="iEe4stDCJ9w0nq8ZqVCEGB"/></svg></span><h3 data-page-node-id="6bafwINi8W2bLov4K2XF9B">事件溯源</h3><p data-page-node-id="xmcQzGf7AUiHnfAyvcoMJa">会话、任务、目标、审批与模型设置落库；默认 MySQL，standalone profile 可切换 H2 文件库。</p></article>
+          <article class="card reveal" data-page-node-id="ud6s4jQ5dqbzNp9szMQdXl"><span class="feature-icon" data-page-node-id="IFjuHnZDnarCdbuu1ti38e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="Fad4atfxkvD8ERaZcoIT0k"><rect x="2" y="4" width="20" height="14" rx="2" data-page-node-id="3BXQWygzm1TNtn9SANJ3wz"/><path d="M8 21h8m-4-3v3" data-page-node-id="gIYkkOHxPcEe6V61obGr3P"/></svg></span><h3 data-page-node-id="O9PA8SZekv5jmGFKauhf1p">原生控制台</h3><p data-page-node-id="OrGHJz3XQphU93mHpQiAaZ">原生 JS 实现，本地化 Markdown、代码高亮与 XSS 净化，无前端构建链。</p></article>
+        </div>
+        <div style="text-align:center;" class="reveal" data-page-node-id="FdR8rVqTfTAS7ibJ7pkKqn">
+          <a class="more-link" href="/runtime.html" data-page-node-id="J8oJ9GffEtdI2HL1tQMBsg">查看运行时详细设计</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screens -->
+    <section class="section section-soft" id="screens" data-page-node-id="hTQctGPy5L8Ct5Bb0Cqwdw">
+      <div class="container" data-page-node-id="Xbu6meRkvWuKBDmWRcTGjA">
+        <div class="section-head center reveal" data-page-node-id="GS2cupXFgmwJtVImOUq0s6">
+          <span class="section-tag" data-page-node-id="CyrwzAatGlywSAcnLmnTZW">Console</span>
+          <h2 data-page-node-id="z81GX2J4Id2bOdKXSXH16d">真实界面，开箱即用</h2>
+          <p data-page-node-id="SJThxLDOnywBEzMqUP8KSX">打开控制台即可管理会话、工作区、模型、插件与审批，不需要额外构建前端。</p>
+        </div>
+        <div class="screen-showcase" data-page-node-id="W7o6T370j8hEIJr6nhrNFf">
+          <figure class="screen-main reveal" data-page-node-id="zEPwhXdN0wf7a71Bxyzs5K">
+            <div class="browser-bar" data-page-node-id="lZhLZMVsZWfggnmn8HeulB"><span data-page-node-id="rBuhPTFsdBLsKb0BigZfdy"></span><span data-page-node-id="A2ZYW888JaFaP3yblbqm59"></span><span data-page-node-id="ACqnW81MFXAhWkMZCffNcS"></span><em data-page-node-id="3etSvNZVUkjEDCAmtufjxK">localhost:8090 · 对话</em></div>
+            <img src="assets/images/harness-chat.png" alt="My Harness Web 控制台对话界面" loading="lazy" data-page-node-id="twOdqD1uSJqLdiAuXWQGU2">
+          </figure>
+          <div class="screen-thumbs" data-page-node-id="LpUFsdPHBWGC7cGIxPEAEB">
+            <figure class="browser-frame reveal" data-page-node-id="XQwSTGnFue8E9e0zIB03EB">
+              <div class="browser-bar" data-page-node-id="VEoqcpg662V7R9gnVUssbv"><span data-page-node-id="cg6VQhpkGLPKuOGJVGKxvt"></span><span data-page-node-id="m2GRWBFKbjp1Zlv5SeJ3yw"></span><span data-page-node-id="2F7LxAIg5bf8OZdEc48tIZ"></span><em data-page-node-id="pENSk2FPl6dFD17zlDjNxm">会话轨迹</em></div>
+              <img src="assets/images/harness-session.png" alt="My Harness 会话轨迹和事件列表" loading="lazy" data-page-node-id="ZVFSHyP0Bc4SZrWpH835ZK">
+              <figcaption data-page-node-id="mlqYGUNGu0pbVs4U4bvJGG">轨迹视图 · 会话事件回放与审计</figcaption>
+            </figure>
+            <figure class="browser-frame reveal" data-page-node-id="vlDdjCnuyNifhtKh5yFa3S">
+              <div class="browser-bar" data-page-node-id="yCVhBY6mSV7YDlOgRbO9mL"><span data-page-node-id="1v7At44wj2EIh9FHiHlnwy"></span><span data-page-node-id="zQJpDWwUIYR00eHpshW0rg"></span><span data-page-node-id="1jciHKYEeGLOruUtoYNaFz"></span><em data-page-node-id="2wkfOuZcmZOyqYCllWkFA6">插件管理</em></div>
+              <img src="assets/images/mall-home.png" alt="My Harness 插件管理页中的商城助手" loading="lazy" data-page-node-id="vwJkGTiYvsDcbqBZZbAwbO">
+              <figcaption data-page-node-id="RsxGzP9Gk0yvhe8olUi1GY">插件案例 · 商城智能客服</figcaption>
+            </figure>
+            <figure class="browser-frame reveal" data-page-node-id="VdET6h3nqNxRCBG4Ps4Mna">
+              <div class="browser-bar" data-page-node-id="f2wVBEEEpyASbNqnVrwXzF"><span data-page-node-id="i0LnjBxqElDyr0EEsoZQMp"></span><span data-page-node-id="v7yOBC5ZRYW7y1SkK9W8Mj"></span><span data-page-node-id="7vFEXixSSnVRyStezDnZHG"></span><em data-page-node-id="ZoaOnad00qiuVDs1NBJx49">MySQL Studio</em></div>
+              <img src="assets/images/mysql-studio.png" alt="my-harness-mysql AI 数据库助手界面" loading="lazy" data-page-node-id="yRzDqFst8GGTtmlUizp0hQ">
+              <figcaption data-page-node-id="J5eanYVivJUbw9DKwGyIP8">插件案例 · MySQL 运维助手</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cases -->
+    <section class="section" id="cases" data-page-node-id="9nMJQevZxroC8cDGKJ6LvE">
+      <div class="container" data-page-node-id="7CsVpcsIuoau6sQNDf2ogq">
+        <div class="section-head center reveal" data-page-node-id="O5yUJTNR4z0EBJ0RekCM18">
+          <span class="section-tag" data-page-node-id="d6w9DcKyIRNrydR7Qyyp8E">Use Cases</span>
+          <h2 data-page-node-id="bNmDFNqBEo9PakCUBnNkss">两个插件接入案例</h2>
+          <p data-page-node-id="63knWnhidwa1SFF42aA23F">以下示例展示数据库和商城插件的使用方式，实际查询需要配置相应的外部服务。</p>
+        </div>
+        <div class="case-grid" data-page-node-id="BAzgiu3j9hvsJ85xiLat0B">
+          <article class="card case-card reveal" data-page-node-id="76YKrC6HVUQMErfVAoGwM4">
+            <div class="case-badge" data-page-node-id="rHrSCm03gUC04N2tbypOzY">DATABASE</div>
+            <h3 data-page-node-id="ZDIXJypuT6eDAxm8DgI7fE">my-harness-mysql</h3>
+            <p data-page-node-id="HlQREFfptVnwy91Dma31L9">MySQL 管理后台 + AI 数据库助手。连接配置、表浏览、只读查询、执行计划、性能快照和 SQL 风险审计都可在本地闭环。</p>
+            <ul data-page-node-id="T3ojpU1u4oDEp9VXEg4mQ5">
+              <li data-page-node-id="UJ1qjWmDgM1qyPXpOvTA4l">AI 链路全程只读，不提供写 SQL 工具</li>
+              <li data-page-node-id="k2p7INSRh1ay6mNCodbRbF">注册 5 个 MySQL 查询与审计工具</li>
+              <li data-page-node-id="KK3U7bcWsQZaCxCGP3C7ha">默认 15 秒超时，最多返回 500 行</li>
+              <li data-page-node-id="MSca8FITuCXyZdwMNUu4OA">写操作必须控制台人工确认</li>
+            </ul>
+            <a class="case-link" href="/docs.html#mysql" target="_blank" rel="noreferrer" data-page-node-id="rHCYREGEzlsBGUKCe0IGzg">查看接入步骤 →</a>
+          </article>
+          <article class="card case-card reveal" data-page-node-id="QtXo96DElpj7bB47eq6eQj">
+            <div class="case-badge" data-page-node-id="QlTYSBDDyQ3ZbKxk8W7lEs">MALL</div>
+            <h3 data-page-node-id="U1rQDx95uuOGvf6TWRCi2e">2D Weekend Mall</h3>
+            <p data-page-node-id="T7kKdZ3qbERrC5UcJVnEn7">PC 虚拟商城与智能客服插件。商品搜索、购物车、下单、支付、订单和物流跟踪在浏览器闭环，客服能力由 Harness 插件提供。</p>
+            <ul data-page-node-id="2lpcrIUAReCGloaTYr22zD">
+              <li data-page-node-id="m5gQ4demqHPZeIcbBHIXns">Spring Boot 提供商城 REST API</li>
+              <li data-page-node-id="psHwL1DEl1UAqTM8bKZTvz">注册商品、订单、物流查询插件工具</li>
+              <li data-page-node-id="TEcNF5IjcxHzBRbYAe8WT9">通过服务凭证隔离用户订单查询</li>
+              <li data-page-node-id="GTPNAm9vXiYeSB0vJ5FmaT">POST_TOOL_USE 发出客服审计事件</li>
+            </ul>
+            <a class="case-link" href="/docs.html#mall" target="_blank" rel="noreferrer" data-page-node-id="CDNCjpyaeUba7jw5mTTYdu">查看接入步骤 →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Docs Entry -->
+    <section class="section section-soft" id="docs" data-page-node-id="VaMWo6qqe1Z1mVZ9Fk9PZZ">
+      <div class="container" data-page-node-id="9PBX0x95UCu7t8GjATSnvk">
+        <div class="docs-entry reveal" data-page-node-id="Dl10eEFgg8wp2XxLAvr0BW">
+          <div class="docs-entry-copy" data-page-node-id="AxahKDUCns56n5RygPiqBC">
+            <span class="section-tag" data-page-node-id="2wmhWvW1EbalyZD3zRseCO">Documentation</span>
+            <h2 data-page-node-id="Q9CHDIPpkmn8tEdUdGCVU4">想深入源码与实现？</h2>
+            <p data-page-node-id="jqEuUTLx8Idp9WIIf8kWPb">配套 18 章学习教程与上手指引，从十分钟跑起来，到 ReAct 循环、事件溯源、插件机制、MCP 与审批治理。</p>
+          </div>
+          <div class="docs-entry-actions" data-page-node-id="NDxGys9JbGqULwPsBChUIh">
+            <a class="btn btn-primary" href="/document/index.html" target="_blank" rel="noopener" data-page-node-id="vzi4hG8SAY2jIpX9cBlPGS">学习教程（18 章）</a>
+            <a class="btn btn-ghost" href="/docs.html" data-page-node-id="ESw8QnzaQGr0gsAg2CKUxq">使用教程</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community Plugins -->
+    <section class="section" id="plugins" data-page-node-id="N1vRIGW6ZibiVWT9jR7eYj">
+      <div class="container" data-page-node-id="BAI0RP0ZWtsRIFATIXYtC8">
+        <div class="section-head center reveal" data-page-node-id="GAE9alAgkojpwDaFwEsaT8">
+          <span class="section-tag" data-page-node-id="7RH5x86Uzmt9ljoXK8QDwI">Community Plugins</span>
+          <h2 data-page-node-id="GGhht7FdFIpBMsY5sWOxss">开发插件，发布到社区</h2>
+          <p data-page-node-id="4PVdPgbPsvaq6PUk6h8LCO">My Harness 的能力边界由插件决定。为自己开发插件，或发布到 GitHub 与社区共享——只需一个标签，就会被社区收录。</p>
+        </div>
+        <div class="plugin-flow" data-page-node-id="QVzKWw4JGXnOtfgd6n0Fdr">
+          <article class="plugin-step reveal" data-page-node-id="Dr1JcDBJ8BkdFZtR9qy9qT">
+            <div class="step-track" data-page-node-id="O1f8nOs6yGJLFkEzTOnHzG"><span class="step-no" data-page-node-id="vDIREIKizH7HucetKO2PDd">1</span><i class="step-line" data-page-node-id="fgWh3xDTGHvReDJmYh3Du1"></i></div>
+            <h3 data-page-node-id="QYJc8MUDKKaPLHdPayCoex">开发插件</h3>
+            <p data-page-node-id="PMB3GDBnGGsewBVdxiUWRV">实现 SPI 契约并注册工具，支持 Java Native、Node Bridge 与 MCP stdio 三种模式。</p>
+          </article>
+          <article class="plugin-step reveal" data-page-node-id="kRbv2eWr7NFnd3EQbYcYMA">
+            <div class="step-track" data-page-node-id="SgeK3bh9joiMxbTogMXKLO"><span class="step-no" data-page-node-id="TL8NMHDyx8Dx8raQxDZwV8">2</span><i class="step-line" data-page-node-id="L9qm3N9QOJxlvcO2lMlS9H"></i></div>
+            <h3 data-page-node-id="bVEzeVToQ9hE4D2v24lnAN">本地验证</h3>
+            <p data-page-node-id="EN7trC3Fn4Ngd7BjPKqxCk">打包 JAR 后通过 <code data-page-node-id="hqeay0eH8wOaEmjE2iPOsc">/api/harness/plugins/install</code> 安装激活，在控制台跑通工具调用。</p>
+          </article>
+          <article class="plugin-step reveal" data-page-node-id="FBc5DTg2KDk3nErBD3ynJR">
+            <div class="step-track" data-page-node-id="BTBqMmZbqeUXT7l1ZXTtzq"><span class="step-no" data-page-node-id="nMl6J5nY7myg4fdKd5pryn">3</span><i class="step-line" data-page-node-id="pqdfv238iiVYZ9rBDH6vjP"></i></div>
+            <h3 data-page-node-id="O2KmY8VV8ojp0YltbdVuXB">发布到 GitHub</h3>
+            <p data-page-node-id="gSGKndzjBF0NPLHF5IVQss">把插件源码推送到公开仓库，写好 README 与安装说明。</p>
+          </article>
+          <article class="plugin-step reveal" data-page-node-id="XoQ5h414bUEyOBeSH0PEH7">
+            <div class="step-track" data-page-node-id="OjMc9GykDnZ6wqoRzNSu2L"><span class="step-no" data-page-node-id="EhQBmFoan0GE03My3qelqE">4</span><i class="step-line is-last" data-page-node-id="a0jCf5Dino6R6UydexQfk3"></i></div>
+            <h3 data-page-node-id="u010Ldi3cooySAF0Uz732T">添加收录标签</h3>
+            <p data-page-node-id="YSOJMUQGZy6bksAoKgRhrq">给仓库添加 <code data-page-node-id="FSEKCanS7Uuv1NoQKfjdXu">mh-plugin-java</code> 标签（topic），即会被社区插件列表自动收录。</p>
+          </article>
+        </div>
+        <div class="plugin-topic-panel reveal" data-page-node-id="Xws33v6iRKI8dmIvRD8NBx">
+          <div data-page-node-id="ydbfKBtYNOsaa0y98R4ai6">
+            <span class="topic-chip" data-page-node-id="TQXnw8j12rIVt9ueDiOawj"># mh-plugin-java</span>
+            <h3 style="margin-top:20px;" data-page-node-id="ynGdwlDD3HLPvxmwpQ5Vzc">一个标签，进入社区插件生态</h3>
+            <p data-page-node-id="Dz2lFtJP5pvUJTfvwlGCxG">GitHub topic 是社区插件的统一收录入口。任何人为仓库添加 <code data-page-node-id="xzHalOwhRYJzVgDUBEAv2E">mh-plugin-java</code> 标签后，插件就会出现在社区主题页，被其他开发者发现、安装和使用。</p>
+            <div class="plugin-topic-actions" data-page-node-id="addlbmaIcqHPVUEJdxLTAg">
+              <a class="btn btn-primary" href="https://github.com/topics/mh-plugin-java" target="_blank" rel="noreferrer" data-page-node-id="dJWFGEAuflQdARyyd6OdKj">浏览社区插件</a>
+              <a class="btn" href="/docs.html#plugins" data-page-node-id="E7jDuolejv6PDo5YgDsACW">插件开发教程</a>
+            </div>
+          </div>
+          <div class="terminal" data-page-node-id="yzlVjDqA6shVYwH1yvrFP8">
+            <div class="terminal-bar" data-page-node-id="WWHw7rAAzkiKkYowCXyrCx"><span data-page-node-id="yQ0GAFLEweCan5DMl0egh8"></span><span data-page-node-id="piT0xKv0P6pylTcZJgoO9F"></span><span data-page-node-id="Aox7pV07AFkdSk8Il6ucci"></span><em data-page-node-id="jxfqNrcAQuBACjEklawQJi">add-topic</em></div>
+            <pre data-page-node-id="E5qVHu9bPElvAJt4z0XsTH"><code data-page-node-id="M6c2tGGqLtzHm9rEvE75tS"><span class="cmt" data-page-node-id="IZlZH7yeP0YgWaFnz1ZfSw"># 方式一：仓库主页 About → Topics 添加 mh-plugin-java</span>
+
+<span class="cmt" data-page-node-id="UyNSP18RtooOs6FGDNZgkD"># 方式二：GitHub CLI 一行搞定</span>
+<span class="cmd" data-page-node-id="3CPbZa8sYFXq3Rz2qjftlV">gh repo edit</span> --add-topic <span class="accent" data-page-node-id="3M9yAjYTOO6HR5OBCXT3yS">mh-plugin-java</span></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 本地学习资源 -->
+    <section class="section" id="community">
+      <div class="container">
+        <div class="cta-panel reveal">
+          <span class="section-tag" style="justify-content:center;display:inline-flex;">学习路径</span>
+          <h2>从本地运行到阅读源码</h2>
+          <p>先启动控制台，再沿着一次会话查看模型调用、工具执行和事件记录。源码位于项目根目录的各个 Maven 模块。</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary btn-lg" href="/document/index.html">阅读教程</a>
+            <a class="btn btn-ghost btn-lg" href="/docs.html#quick-start">本地启动</a>
+            <a class="btn btn-ghost btn-lg" href="/docs.html#plugins">开发插件</a>
+          </div>
+          <div class="cta-sources">
+            <a href="/docs.html#mall">商城示例</a>
+            <a href="/docs.html#mysql">MySQL 示例</a>
+            <a href="/runtime.html">运行时详解</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer" data-page-node-id="hjQ4sSSMLPyKiTLbmdNijV">
+    <div class="container footer-grid" data-page-node-id="3HWfDt7zq0DxQevm24WS2u">
+      <div data-page-node-id="rAa9h7ZGxOUTXcII1dRFay">
+        <a class="brand footer-brand" href="#top" data-page-node-id="sleqVEU2ZUJnjnQ4YPIHY3"><span class="brand-mark" data-page-node-id="NS3jZDJwfJoZ4AnYo24qAw"><img src="assets/images/whale-logo.png" alt="My Harness" data-page-node-id="hxsnHKVyH0Sb6ZkIQNllxX"></span><strong data-page-node-id="A1edXCdB6Hfybw7qHrrtMf">My Harness</strong></a>
+        <p data-page-node-id="ZtqIqSdYDd3QlLEdGE5JiE">可治理、可扩展、可审计的 Java Agent Harness 运行时基座。</p>
+      </div>
+      <nav aria-label="页脚导航" data-page-node-id="GlpsMb6DMLJF4BEuilwLs5">
+        <h4 data-page-node-id="Ok2vtEwo09EU6FH22Vl37A">项目</h4>
+        <a href="#desktop" data-page-node-id="ftr-desktop-dl">桌面端示意</a>
+        <a href="#runtime" data-page-node-id="xIjGq0kvkmD7PKcpasgtbi">运行时能力</a>
+        <a href="/runtime.html" data-page-node-id="uo5avIm0EK4l7EDYPMsQlu">运行时详解</a>
+        <a href="/document/ch02-architecture.html" data-page-node-id="gVk5GhJNxuYe4rbXDpvjUc">架构机制详解</a>
+        <a href="#cases" data-page-node-id="cW3Fl6htknBE9WGaHAFSsk">使用案例</a>
+        <a href="#plugins" data-page-node-id="a3SKDA9dufAw02KYS1kUgX">社区插件</a>
+        <a href="#deploy" data-page-node-id="sxSMGxTO23qzEzwuvje4X9">部署体验</a>
+      </nav>
+      <nav aria-label="资源导航" data-page-node-id="Hdf4MtB0UaXj61gxj11Fo6">
+        <h4 data-page-node-id="qeC5aqwkV5Jmzh9FEPtbnZ">资源</h4>
+        <a href="/docs.html" data-page-node-id="ikliaVWQSNcelIQzxa4dBa">使用教程</a>
+        <a href="/document/index.html" target="_blank" rel="noopener" data-page-node-id="8Zm5lH7ZXQUu9DKrzENKuA">学习教程</a>
+        <a href="/docs.html#ops" data-page-node-id="1BDAMQW3EideYy8qUJgKVX">部署与安全</a>
+        <a href="https://github.com/topics/mh-plugin-java" target="_blank" rel="noreferrer" data-page-node-id="cdMBjIIIBGNOSWOkgUv9ho">社区插件</a>
+        <a href="/docs.html#ops" target="_blank" rel="noreferrer" data-page-node-id="GwTpVKJlPvDEdtCElj4i5H">部署教程</a>
+        <a href="/docs.html#quick-start" target="_blank" rel="noreferrer" data-page-node-id="Je2hPyHzrp7NvNJXk9Dbvp">本地启动</a>
+      </nav>
+    </div>
+    <div class="footer-bottom container" data-page-node-id="4b04fMopzVDbJuvyxvkJUd">
+      <p><a href="/NOTICE.txt">原站版权声明</a></p>
+    </div>
+  </footer>
+
+  <script src="assets/js/home.js?v=20260920" defer></script>
+</body>
+</html>

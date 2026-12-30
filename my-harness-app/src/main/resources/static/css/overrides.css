@@ -1,0 +1,227 @@
+/* ═══════════════════════════════════════════
+   编辑消息
+   ═══════════════════════════════════════════ */
+.msg-edit-textarea {
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 16px;
+  border: 1px solid var(--mh-alias-border-l2);
+  border-radius: 16px;
+  background: var(--mh-specific-input-major);
+  color: var(--mh-alias-label-primary);
+  font-size: 16px;
+  line-height: 24px;
+  resize: vertical;
+}
+.msg-edit-actions {
+  display: flex; justify-content: flex-end; gap: 8px;
+  margin-top: 8px;
+}
+
+/* Steer button */
+.steer-btn {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--mh-alias-state-business-primary);
+}
+.steer-btn:hover { background: var(--mh-alias-interactive-bg-hover); }
+
+/* Stats bar items */
+.stats-bar span { font-family: var(--mono); font-size: 11px; }
+
+/* Main area padding fix */
+.main-header-right .panel-btn-group button { font-size: 14px; }
+
+/* ═══════════════════════════════════════════
+   UI 精简覆盖
+   ═══════════════════════════════════════════ */
+.panel-btn-group,
+.panel-btn,
+.stats-bar,
+.welcome-presets,
+.welcome-suggestions,
+.agent-preset-card,
+.input-trigger-hint,
+.composer-newchat-btn,
+.composer-dir-btn {
+  display: none !important;
+}
+
+/* 信息面板（对齐桌面端）：按需显示，仅当 activePanel 非空时由 JS 挂载到 .main-area */
+.side-panel { display: flex !important; }
+
+.main-header {
+  padding: 14px 24px 12px;
+  min-height: 58px;
+}
+.main-header::after {
+  left: 24px;
+  right: 24px;
+}
+.main-header-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.main-header-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.main-header-model {
+  font-size: 12px;
+  color: var(--mh-alias-label-tertiary);
+}
+.main-header-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.main-tab {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--mh-alias-label-tertiary);
+}
+.main-tab:hover { background: var(--mh-alias-interactive-bg-hover); }
+.main-tab.active {
+  color: var(--mh-alias-state-business-primary);
+  background: var(--mh-alias-interactive-bg-hover);
+}
+.main-header-session {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--mh-alias-border-l2);
+  border-radius: 999px;
+  background: var(--mh-alias-button-elevated-fill);
+  color: var(--mh-alias-label-primary);
+  font-size: 13px;
+}
+.main-header-session:hover { background: var(--mh-alias-button-floating-hover); }
+
+.welcome {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 24px;
+  gap: 12px;
+  text-align: center;
+}
+.welcome-icon { font-size: 28px; }
+.welcome-title { font-size: 28px; line-height: 1.2; }
+.welcome-subtitle {
+  max-width: 100%;
+  text-align: center;
+  color: var(--mh-alias-label-secondary);
+}
+.welcome-hints {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.welcome-hint {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--mh-alias-interactive-bg-hover);
+  color: var(--mh-alias-label-secondary);
+  font-size: 13px;
+}
+
+.composer-inner {
+  padding-bottom: 2px;
+}
+.composer-box {
+  gap: 10px;
+  padding-top: 12px;
+  border: none;
+  border-radius: 24px;
+  background: var(--mh-specific-input-major);
+}
+.composer-box:focus-within {
+  background: var(--mh-static-neutral-bluish-875);
+}
+[data-theme="light"] .composer-box:focus-within {
+  background: var(--mh-static-neutral-bluish-00);
+}
+.composer-input {
+  padding: 0 16px 4px;
+  font-size: 15px;
+}
+.composer-toolbar {
+  padding: 0 12px 12px;
+}
+.composer-left,
+.composer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.composer-left { min-width: 0; }
+.composer-right { margin-left: auto; }
+.composer-attach-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--mh-alias-interactive-bg-hover);
+  font-size: 15px;
+}
+.composer-attach-btn:hover { background: var(--mh-alias-interactive-bg-hover-solid); }
+.composer-model-selector {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--mh-alias-interactive-bg-hover);
+  font-size: 12.5px;
+}
+.composer-approval-selector {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--mh-alias-interactive-bg-hover);
+  font-size: 12.5px;
+}
+.context-ring-wrap {
+  margin-left: 2px;
+}
+.context-ring-bg { stroke: var(--mh-alias-border-l3); }
+[data-theme="light"] .context-ring-bg { stroke: var(--mh-alias-border-l3); }
+.composer-send-btn {
+  width: 36px;
+  height: 36px;
+  transform: none;
+}
+
+.trajectory-view {
+  padding-top: 20px;
+}
+.trajectory-view-inner {
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .main-header {
+    padding: 12px 14px 10px;
+  }
+  .main-header::after {
+    left: 14px;
+    right: 14px;
+  }
+  .welcome {
+    margin: 0 auto;
+    padding: 0 14px;
+  }
+  .welcome-title {
+    font-size: 24px;
+  }
+}
+
+/* ═══════════════════════════════════════════

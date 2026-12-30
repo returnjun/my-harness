@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>飞书 Bot 对接 · 交互式时序学习</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --panel:#ffffff; --line:#e5e8f0; --ink:#1c2333; --ink2:#5a6478;
+    --accent:#4f6ef2; --accent-soft:#eef2ff; --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
+    --chip:#f1f3f9; --shadow:0 1px 3px rgba(20,30,60,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font:14px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
+
+  /* ── 顶部工具条 ── */
+  header{height:52px;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:var(--shadow);z-index:20}
+  header h1{font-size:15px;font-weight:700;white-space:nowrap}
+  header h1 em{font-style:normal;color:var(--accent)}
+  .tabs{display:flex;gap:6px;flex:1;overflow-x:auto}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 14px;font-size:12.5px;color:var(--ink2);cursor:pointer;white-space:nowrap;transition:.15s}
+  .tab:hover{border-color:var(--accent);color:var(--accent)}
+  .tab.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .ctrl{display:flex;gap:6px;align-items:center}
+  .ctrl button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:12.5px;cursor:pointer;color:var(--ink)}
+  .ctrl button:hover{border-color:var(--accent);color:var(--accent)}
+  .ctrl button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .pos{font-size:12px;color:var(--ink2);min-width:64px;text-align:center}
+
+  /* ── 三栏布局 ── */
+  main{display:grid;grid-template-columns:320px 1fr 380px;height:calc(100% - 52px)}
+  .col{overflow-y:auto;padding:14px}
+  .col.left{border-right:1px solid var(--line);background:var(--panel)}
+  .col.mid{padding:0 10px}
+  .col.right{border-left:1px solid var(--line);background:var(--panel)}
+
+  .col-title{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink2);text-transform:uppercase;margin:4px 2px 10px}
+
+  /* ── 左侧：代码树 ── */
+  .pkg{margin-bottom:14px}
+  .pkg-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink2);padding:4px 6px}
+  .pkg-h .dot{width:8px;height:8px;border-radius:3px}
+  .cls{border:1px solid var(--line);border-radius:10px;margin:6px 0;overflow:hidden;background:#fbfcff}
+  .cls-h{display:flex;align-items:center;gap:7px;padding:8px 10px;cursor:pointer;user-select:none}
+  .cls-h:hover{background:var(--accent-soft)}
+  .cls-h .ico{width:16px;height:16px;border-radius:4px;flex-shrink:0}
+  .cls-h b{font-size:13px;font-weight:600}
+  .cls-h .arrow{margin-left:auto;font-size:10px;color:var(--ink2);transition:.2s}
+  .cls.open .cls-h .arrow{transform:rotate(90deg)}
+  .mth{display:none;padding:2px 6px 8px}
+  .cls.open .mth{display:block}
+  .m{display:flex;flex-direction:column;gap:1px;padding:5px 8px;border-radius:7px;cursor:pointer;transition:.12s}
+  .m:hover{background:var(--accent-soft)}
+  .m code{font-family:"SF Mono",Menlo,monospace;font-size:12px;color:var(--ink)}
+  .m span{font-size:11px;color:var(--ink2)}
+  .m.hot{background:#fff7e6;outline:1px solid #f5c343}
+  .m.active{background:var(--accent);color:#fff}
+  .m.active code,.m.active span{color:#fff}
+
+  /* ── 中间：时序图 ── */
+  .seq-wrap{padding:14px 6px 40px}
+  .seq-head{display:flex;align-items:baseline;gap:10px;margin:2px 4px 12px}
+  .seq-head h2{font-size:16px}
+  .seq-head p{font-size:12px;color:var(--ink2)}
+  .seq{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:0 14px 16px}
+  .actors{display:grid;gap:8px;padding:14px 0 10px;border-bottom:1px dashed var(--line);position:sticky;top:0;background:var(--panel);z-index:5;border-radius:14px 14px 0 0}
+  .actor{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+  .actor .box{max-width:100%;padding:6px 10px;border-radius:9px;color:#fff;font-size:12px;font-weight:600;text-align:center;line-height:1.3;box-shadow:var(--shadow)}
+  .actor .sub{font-size:10px;color:var(--ink2);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lifelines{position:absolute;inset:0;pointer-events:none;display:grid;gap:8px}
+  .lifeline{border-left:1.5px dashed #d3d9ea;margin:0 auto;height:100%}
+  .steps{position:relative}
+  .step{display:grid;gap:8px;align-items:center;min-height:44px;border-radius:10px;cursor:pointer;position:relative;transition:background .15s,box-shadow .15s}
+  .step:hover{background:var(--accent-soft)}
+  .step.active{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
+  .step.dim{opacity:.28;filter:grayscale(.6)}
+  .smsg{position:relative;display:flex;align-items:center;min-height:34px}
+  .smsg .arrow-line{position:absolute;top:50%;height:2px;background:#94a3b8}
+  .smsg.to-r .arrow-line::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:#94a3b8}
+  .smsg.to-l .arrow-line::after{content:"";position:absolute;left:-1px;top:-4px;border:5px solid transparent;border-right-color:#94a3b8}
+  .smsg.ret .arrow-line{background:#c1c9dc;border-top:2px dashed #c1c9dc;height:0}
+  .smsg.ret .arrow-line::after{display:none}
+  .smsg .lbl{position:absolute;top:50%;transform:translate(-50%,-50%);background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:11.5px;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+  .step.active .smsg .lbl{border-color:var(--accent);color:var(--accent);font-weight:600}
+  .selfloop{justify-self:center;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:11.5px;position:relative}
+  .selfloop::before{content:"↻";color:var(--accent);font-weight:700}
+  .step.active .selfloop{border-color:var(--accent);color:var(--accent)}
+  .snum{position:absolute;left:-4px;top:50%;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;background:var(--chip);color:var(--ink2);font-size:10px;display:flex;align-items:center;justify-content:center;z-index:2}
+  .step.active .snum{background:var(--accent);color:#fff}
+  .phase{margin:16px 0 6px;display:flex;align-items:center;gap:8px}
+  .phase .tag{background:var(--chip);border-radius:6px;padding:2px 10px;font-size:11px;font-weight:700;color:var(--ink2)}
+  .phase .ln{flex:1;height:1px;background:var(--line)}
+  .fragment{border:1px dashed var(--warn);border-radius:10px;padding:10px 8px 6px;margin:8px 0;position:relative}
+  .fragment>.fg-label{position:absolute;top:-9px;left:12px;background:#fff7e6;color:var(--warn);font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 8px;border:1px solid #f5c343}
+
+  /* ── 右侧：说明 ── */
+  .rp-empty{color:var(--ink2);font-size:13px;padding:30px 8px;text-align:center;line-height:2}
+  .rp{display:none;flex-direction:column;gap:12px}
+  .rp.show{display:flex}
+  .rp-phase{align-self:flex-start;font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:3px 10px}
+  .rp-title{font-size:17px;font-weight:700;line-height:1.4}
+  .rp-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
+  .rp-flow .who{padding:3px 10px;border-radius:8px;color:#fff;font-weight:600;font-size:12px}
+  .rp-flow .ar{color:var(--ink2);font-weight:700}
+  .rp-what{font-size:13.5px;line-height:1.9}
+  .rp-why{background:#fffbe8;border:1px solid #f2e3a0;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.8}
+  .rp-why b{color:var(--warn)}
+  .rp-code{display:flex;flex-direction:column;gap:6px}
+  .rp-code-t{font-size:11px;font-weight:700;color:var(--ink2);letter-spacing:.06em}
+  .code-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-family:"SF Mono",Menlo,monospace;font-size:11.5px;background:var(--chip);border:1px solid var(--line);border-radius:7px;padding:4px 9px;cursor:pointer;transition:.12s}
+  .chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .chip.hot{background:#fff7e6;border-color:#f5c343;color:var(--warn)}
+  .rp-nav{display:flex;gap:8px;margin-top:auto;padding-top:10px}
+  .rp-nav button{flex:1;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 0;font-size:13px;cursor:pointer}
+  .rp-nav button:hover{border-color:var(--accent);color:var(--accent)}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;padding:8px 4px 2px;font-size:11px;color:var(--ink2)}
+  .legend i{display:inline-block;width:22px;height:0;border-top:2px solid #94a3b8;vertical-align:middle;margin-right:4px}
+  .legend i.d{border-top-style:dashed;border-top-color:#c1c9dc}
+</style>
+</head>
+<body>
+<header>
+  <h1>飞书 Bot 对接 · <em>交互式时序学习</em></h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="ctrl">
+    <button id="playBtn">▶ 播放</button>
+    <button id="prevBtn">‹ 上一步</button>
+    <span class="pos" id="pos">-/0</span>
+    <button id="nextBtn">下一步 ›</button>
+  </div>
+</header>
+<main>
+  <div class="col left">
+    <div class="col-title">工程结构与代码类（点击方法定位时序步骤）</div>
+    <div id="tree"></div>
+  </div>
+  <div class="col mid">
+    <div class="seq-wrap" id="seqWrap"></div>
+  </div>
+  <div class="col right">
+    <div class="col-title">步骤说明</div>
+    <div class="rp-empty" id="rpEmpty">点击中间时序图的任意一条消息<br>或播放动画，这里会讲解这一步<br><br>💡 左侧的方法名可以直接跳转</div>
+    <div class="rp" id="rp"></div>
+  </div>
+</main>
+
+<script>
+/* ══════════ 数据 ══════════ */
+
+const COLORS = {
+  user:'#64748b', fe:'#ec4899', trigger:'#f59e0b', api:'#6366f1',
+  case:'#16a34a', domain:'#8b5cf6', infra:'#0891b2', feishu:'#dc2626', llm:'#0ea5e9', cred:'#a16207'
+};
+
+// 每个场景：actors + steps（msg: A→B / self / note / frag 开始-结束）
+// 每个步骤带 code: [类.方法] 用于左侧联动；explain: 右侧详解
+const SCENES = [
+{
+  id:'pairing', name:'① 一键绑定', seqName:'一键绑定飞书（RFC 8628 设备授权）',
+  seqDesc:'用户扫码确认，应用自动创建，Bot 自动上线 —— 全程无需手动进开发者后台',
+  actors:[
+    {id:'u',   name:'用户',           sub:'飞书 App',        c:COLORS.user},
+    {id:'fe',  name:'桌面端前端',      sub:'FeishuBotsSettings', c:COLORS.fe},
+    {id:'tc',  name:'BotController',  sub:'trigger /api/harness/bots', c:COLORS.trigger},
+    {id:'puc', name:'FeishuPairingUseCase', sub:'case · 轮询状态机', c:COLORS.case},
+    {id:'pc',  name:'FeishuPairingClient',  sub:'infrastructure · HTTP', c:COLORS.infra},
+    {id:'fs',  name:'飞书授权服务',    sub:'accounts.feishu.cn', c:COLORS.feishu},
+    {id:'gw',  name:'FeishuWsGateway', sub:'infrastructure · 长连接', c:COLORS.infra},
+    {id:'st',  name:'存储',            sub:'凭据文件 + feishu_bot 表', c:COLORS.cred}
+  ],
+  steps:[
+    {t:'msg', from:'u', to:'fe', label:'点击「开始绑定」', phase:'发起',
+     what:'用户在设置页的「一键绑定飞书」面板里点击开始。此时还不需要任何飞书开发者账号。',
+     why:'把"创建飞书应用"这件事从用户身上完全拿掉——传统方式要进后台建应用、配权限、订阅事件、发版本，五步变一步。'},
+    {t:'msg', from:'fe', to:'tc', label:'POST /api/harness/bots/pairing', code:['BotController.startPairing'],
+     what:'前端把应用名（可留空默认 My Harness Bot）POST 到 trigger 层的 BotController。',
+     why:'trigger 层只做协议转换：HTTP 请求 → 调用 case 层用例，不写业务逻辑。'},
+    {t:'msg', from:'tc', to:'puc', label:'startPairing(request)', code:['FeishuPairingUseCase.startPairing'],
+     what:'BotController 委托给 FeishuPairingUseCase——一键绑定的编排中枢。',
+     why:'用例（UseCase）是 case 层的核心：一个完整的业务故事对应一个用例类，方便测试与复用。'},
+    {t:'msg', from:'puc', to:'pc', label:'begin(appName, appDesc)', code:['FeishuPairingClient.begin'],
+     what:'用例调用基础设施层的协议客户端，发起设备授权第一步。',
+     why:'领域层定义了 IFeishuPairingPort 端口，FeishuPairingClient 只是它的一种实现——依赖倒置，将来换协议不用改用例。'},
+    {t:'msg', from:'pc', to:'fs', label:'POST /oauth/v1/app/registration', code:['FeishuPairingClient.begin'],
+     what:'请求体是 form 格式：action=begin、archetype=PersonalAgent、auth_method=client_secret。这是标准 RFC 8628 设备授权的 begin 动作。',
+     why:'直接用 Java HttpClient 调用注册端点，无需 Node SDK。'},
+    {t:'msg', from:'fs', to:'pc', label:'device_code + user_code + 绑定页URL', ret:true,
+     what:'飞书返回 device_code（轮询凭证）、user_code（确认码，如 Z4P5-UNLQ）、verification_uri_complete（绑定页链接）、expires_in=3600s、interval=5s。',
+     why:'这四样东西各司其职：URL 给人看，device_code 给程序轮询，interval 控制节奏防止请求过频。'},
+    {t:'msg', from:'fe', to:'u', label:'展示确认码 + 打开绑定页', ret:true, code:['FeishuBotsSettings.openPairingUrl'],
+     what:'前端 invoke open_external（Rust 命令）唤起系统浏览器打开绑定页，并把确认码展示在面板上。',
+     why:'Tauri WebView 里 <a target=_blank> 不会唤起系统浏览器，必须走 Rust 侧的 open 命令——这是桌面端特有的坑。'},
+    {t:'msg', from:'u', to:'fs', label:'手机飞书扫码并确认', phase:'等待确认',
+     what:'用户在浏览器里看到二维码，用手机飞书「扫一扫」确认。确认时新应用的名称/描述已由 URL 参数预填。',
+     why:'授权的本质是"人证明自己拥有这个飞书账号"。扫码确认后，飞书会代替用户创建一个企业自建应用，并把凭证发放给发起方。'},
+    {t:'self', at:'puc', label:'每 5 秒轮询 poll(deviceCode)', frag:'循环 · 最多 3600 秒', code:['FeishuPairingUseCase.run'],
+     what:'用例内部起一个守护线程，按 interval 节奏反复调用 poll。状态机：WAITING →（SAVED / CANCELLED / FAILED / EXPIRED）。',
+     why:'轮询状态机是设备授权的标配模式：不依赖推送、实现简单、天然支持超时和取消。每个绑定会话一个线程，互不干扰。'},
+    {t:'msg', from:'puc', to:'fs', label:'action=poll（经 FeishuPairingClient）', code:['FeishuPairingClient.poll'],
+     what:'每次轮询带 device_code。三种返回：① authorization_pending（还没确认，HTTP 400 正常语义）② slow_down（要求降速，interval+5s）③ 成功或终态。',
+     why:'注意 HTTP 400 + JSON 错误体在这里是"正常流程"而不是错误——这是 RFC 8628 的设计，很多小白第一次都会把它当 bug。'},
+    {t:'msg', from:'fs', to:'puc', label:'确认成功 → client_id + client_secret', ret:true,
+     what:'用户确认后，某次 poll 直接返回新应用的 App ID、App Secret 和确认人 open_id。应用已在飞书侧自动创建完毕。',
+     why:'Secret 明文只在这一瞬间存在内存里，下一步立刻送进凭据文件，全程不落库、不回显、不进日志。'},
+    {t:'msg', from:'puc', to:'st', label:'凭据文件写入 secret + 保存 Bot 聚合', code:['ICredentialProviderPort.set','IFeishuBotRepository.save'],
+     what:'两步持久化：① secret 写入 ~/.my-harness/.credentials.yaml（键名形如 FEISHU_BOT_XXX_APP_SECRET）② Bot 聚合存入 feishu_bot 表（只存 secret_ref 引用键）。',
+     why:'安全设计：数据库泄露 ≠ secret 泄露。和模型 API Key 的管理方式（api_key_ref）保持同一套凭据体系。'},
+    {t:'msg', from:'puc', to:'gw', label:'start(bot) 建立长连接', code:['FeishuPairingUseCase.complete','FeishuWsGateway.start'],
+     what:'绑定完成立刻自动调用连接网关，Bot 上线，无需用户再点启用。',
+     why:'扫码确认完 → 飞书里就能聊。用户感知不到"配置"这个环节的存在。'},
+    {t:'msg', from:'gw', to:'puc', label:'status=SAVED（前端轮询到）', ret:true, code:['FeishuBotsSettings','FeishuPairingUseCase.pairingStatus'],
+     what:'前端每 2 秒查询一次绑定进度，收到 SAVED 后展示新 App ID，并刷新 Bot 列表。',
+     why:'前端轮询和后端轮询是两层独立节奏：后端对飞书 5s，前端对后端 2s，解耦后各自演化互不影响。'}
+  ]
+},
+{
+  id:'lifecycle', name:'② 长连接建立', seqName:'WebSocket 长连接的建立与生命周期',
+  seqDesc:'一条 outbound WebSocket 直连飞书，免公网回调、免 challenge、免签名校验',
+  actors:[
+    {id:'app', name:'应用启动',       sub:'ApplicationReadyEvent', c:COLORS.user},
+    {id:'uc',  name:'FeishuBotUseCase', sub:'case · 管理用例', c:COLORS.case},
+    {id:'gw',  name:'FeishuWsGateway',  sub:'infrastructure · 连接端口实现', c:COLORS.infra},
+    {id:'sdk', name:'飞书官方 SDK',    sub:'com.lark.oapi.ws.Client', c:COLORS.infra},
+    {id:'fs',  name:'飞书服务器',      sub:'wss://msg-frontier.feishu.cn', c:COLORS.feishu},
+    {id:'db',  name:'feishu_bot 表',   sub:'Bot 配置', c:COLORS.cred}
+  ],
+  steps:[
+    {t:'msg', from:'app', to:'db', label:'查询 enabled=1 的 Bot', phase:'自动拉起',
+     what:'Spring 应用就绪事件触发后，网关从数据库找出所有启用状态的 Bot。',
+     why:'重启不丢服务：配置是持久的，进程起来后连接自动恢复，无需人工干预。'},
+    {t:'msg', from:'db', to:'gw', label:'Bot 配置列表', ret:true,
+     what:'每条配置含 appId、secretRef、agentBaseId、群聊策略等。',
+     why:'secret 只存引用键，解析动作推迟到建立连接的那一刻。'},
+    {t:'msg', from:'app', to:'gw', label:'start(bot)（逐个拉起）', code:['FeishuWsGateway.start','FeishuWsGateway.autoStartEnabledBots'],
+     what:'对每个 Bot 调用 start。设置页手动点「启用」走的是同一个入口（经 FeishuBotUseCase）。',
+     why:'启动与手动启用共用一条代码路径，行为一致，不会出现"重启后和手点后表现不一样"的诡异问题。'},
+    {t:'msg', from:'gw', to:'gw', label:'幂等检查 + 凭据解析', self:true, code:['FeishuWsGateway.start'],
+     what:'① 已在线则直接返回（幂等）② 凭据端口解析 secretRef 得到明文 secret。',
+     why:'幂等保护非常重要：前端重试、事件重复触发都不至于建出第二条连接。'},
+    {t:'msg', from:'gw', to:'sdk', label:'Client.Builder(appId, secret).eventHandler(...)', code:['FeishuWsGateway.start'],
+     what:'构造官方 SDK 的 WS 客户端：绑定事件分发器（注册 im.message.receive_v1 处理器）并开启 autoReconnect。',
+     why:'选 WS 长连接而非 HTTP 回调的根本原因：本机无需公网地址，飞书把事件"推"过来。challenge/AES/签名校验全部由 SDK 握手层消化，业务代码零加密逻辑。'},
+    {t:'msg', from:'sdk', to:'fs', label:'WebSocket 握手（outbound）', code:['FeishuWsGateway.start'],
+     what:'SDK 向 wss://msg-frontier.feishu.cn 发起 WebSocket 连接，用 appId+secret 换取连接凭证。',
+     why:'连接是"出站"的：由本机主动连向飞书，所以公司内网、家里宽带都能用，不需要 frp/ngrok。'},
+    {t:'msg', from:'fs', to:'gw', label:'连接建立 · 状态→CONNECTED', ret:true, code:['FeishuWsGateway.start'],
+     what:'awaitReady(15s) 等待握手完成，成功后聚合状态置为 CONNECTED，设置页状态灯变绿。',
+     why:'连接状态是领域聚合的运行时属性，通过 IFeishuBotConnectionPort.stateOf() 暴露给管理端——分层清晰，前端永远看到的是领域语言。'},
+    {t:'msg', from:'fs', to:'sdk', label:'断线 · SDK 自动重连', ret:true, frag:'运行期 · 随时',
+     what:'网络抖动/飞书服务重启导致断开后，autoReconnect(true) 让 SDK 自动重连。',
+     why:'长连接的生命周期管理交给官方 SDK，我们只在回调里处理业务事件，不自己实现心跳与重连。'},
+    {t:'msg', from:'uc', to:'gw', label:'stop(botId)', phase:'停用/删除', code:['FeishuWsGateway.stop'],
+     what:'用户在设置页停用或删除 Bot 时：关 WebSocket → 移除 SDK Client 缓存 → 状态回 IDLE。',
+     why:'stop 是幂等的：没启动时调它也不报错，这让管理操作的实现非常干净。'}
+  ]
+},
+{
+  id:'inbound', name:'③ 消息处理与流式回复', seqName:'入站消息 → Agent → 流式回帖（核心链路）',
+  seqDesc:'从用户在飞书发消息，到收到流式更新的完整旅程，采用占位+节流编辑策略',
+  actors:[
+    {id:'u',   name:'用户',            sub:'飞书 App', c:COLORS.user},
+    {id:'fs',  name:'飞书服务器',      sub:'事件推送 + REST', c:COLORS.feishu},
+    {id:'gw',  name:'FeishuWsGateway', sub:'解析 / 去重 / 过滤', c:COLORS.infra},
+    {id:'bh',  name:'InboundHandler',  sub:'case · 每 Bot 串行队列', c:COLORS.case},
+    {id:'ag',  name:'AgentUseCase →<br/>ReactLoopAgent', sub:'既有 Agent 管线', c:COLORS.case},
+    {id:'llm', name:'LLM 服务',        sub:'OpenAI 兼容流式', c:COLORS.llm},
+    {id:'ms',  name:'MessagingClient', sub:'发消息 / 编辑 / 卡片', c:COLORS.infra}
+  ],
+  steps:[
+    {t:'msg', from:'u', to:'fs', label:'发送消息（单聊 / 群聊@机器人）', phase:'入站',
+     what:'单聊直接发；群聊需要 @机器人（groupRequireMention=true 时）。',
+     why:'群聊过滤是礼貌也是成本控制：不响应意味着不消耗 LLM token。'},
+    {t:'msg', from:'fs', to:'gw', label:'im.message.receive_v1 事件', ret:true,
+     what:'飞书通过长连接推送 P2MessageReceiveV1 事件，SDK 回调到网关。',
+     why:'事件在 WS 回调线程上送达——这条线程绝不能阻塞超过 3 秒（飞书 ack 语义），所以网关只做轻活，重活全部转交队列。'},
+    {t:'msg', from:'gw', to:'gw', label:'① 去重 ② 群聊过滤 ③ 文本解析', self:true, code:['FeishuEventDeduplicator.isDuplicate','FeishuWsGateway.onMessage'],
+     what:'三连处理：① message_id 在 2000 容量 FIFO Set 里查重（防 WS 重推重复消费）② 群聊未@则丢弃 ③ text 取 .text / post 富文本拍平 / @_user_N 替换为真实名字。',
+     why:'去重是长连接的必备防御——飞书重推是常态。@占位替换让模型看懂"谁在说话"。'},
+    {t:'msg', from:'gw', to:'bh', label:'handle(bot, FeishuInboundMessage)', code:['IFeishuInboundHandler.handle','FeishuBotInboundHandler.handle'],
+     what:'解析结果包装成领域值对象，交给 case 层的入站处理器。每个 Bot 有一个单线程执行器，消息排队串行处理。',
+     why:'串行队列一举两得：① 保证回复顺序（飞书流式编辑要求同会话消息不并发改）② WS 回调线程立即释放，满足 3 秒 ack。'},
+    {t:'msg', from:'bh', to:'bh', label:'会话隔离：agentId = base-fs-{chatId尾16}', self:true, code:['FeishuBotAggregate.deriveAgentId'],
+     what:'每个飞书会话（chatId）确定性派生一个独立 Agent ID。同一个群/同一个单聊永远落到同一个 Agent。',
+     why:'底层 Agent 的流式处理是互斥的（同一 Agent 同时只跑一条流）。按会话派生让"群A在流式输出"不影响"私聊B发问"，隔离粒度刚刚好。'},
+    {t:'msg', from:'bh', to:'ms', label:'sendText(chatId, "⏳ 正在思考…")', phase:'占位与流式', code:['FeishuMessagingClient.sendText','IFeishuMessagingPort.sendText'],
+     what:'先发一条占位消息拿到 message_id，后续所有更新都编辑这条消息。',
+     why:'占位消息是流式体验的载体：用户瞬间看到反馈（等待感归零），后续内容"原地生长"。'},
+    {t:'msg', from:'bh', to:'ag', label:'sendMessageStreaming(request, sinks…)', code:['IAgentUseCase.sendMessageStreaming','FeishuBotInboundHandler.process'],
+     what:'调用既有 Agent 管线：四个 sink（文本增量/推理增量/工具事件/完成）把 Agent 内部事件流"漏"出来。',
+     why:'复用是这次设计的核心卖点：Bot 不是另一套 Agent，而是既有 Agent 能力的一个新入口——控制台能聊的，飞书都能聊。'},
+    {t:'msg', from:'ag', to:'llm', label:'/chat/completions（流式）', ret:true, code:['ReactLoopAgent'],
+     what:'Agent 进入 ReAct 循环：请求 LLM → 得到文本增量或工具调用决策 → 执行工具 → 把结果喂回 LLM → 直到产出最终答案。',
+     why:'最多 30 轮工具循环，每轮的工具事件都会实时推给飞书（下一步），用户全程看得见 Agent 在干什么。'},
+    {t:'msg', from:'bh', to:'ms', label:'updateText(占位, "🔧 执行工具：xxx")', ret:true, frag:'工具循环 · 每轮', code:['FeishuBotInboundHandler.StreamReply.onToolCall'],
+     what:'工具调用开始/结束时编辑占位消息，展示「🔧 执行工具：xxx」/「✅ xxx 完成」。',
+     why:'可观测性：飞书端用户与控制台用户看到同样的过程透明度，工具跑了几步一目了然。'},
+    {t:'msg', from:'llm', to:'bh', label:'onDelta(增量文本)', ret:true, frag:'每 1.5 秒节流', code:['FeishuBotInboundHandler.StreamReply.maybeFlush'],
+     what:'文本增量到达时并不立即编辑，而是攒进缓冲区；距上次刷新超过 1.5 秒才真正调用飞书编辑接口。',
+     why:'节流是双保险：飞书编辑接口有频控，且 WKWebView/WebView 的 SSE 流本来就来得碎。这里的节流间隔为 1.5 秒。'},
+    {t:'msg', from:'ms', to:'fs', label:'POST /im/v1/messages/{id}/update', ret:true, code:['FeishuMessagingClient.updateText'],
+     what:'编辑同一条占位消息，展示当前快照（超 4000 字只展示头部+生成中提示）。',
+     why:'编辑失败被静默吞掉——因为最终回复一定另发兜底，中间态不值得重试。这是"最终一致"思路在 UI 层的应用。'},
+    {t:'msg', from:'bh', to:'ms', label:'短文 ≤4000 字 → 原地替换', phase:'终态渲染', code:['FeishuBotInboundHandler.process'],
+     what:'完成后：短文本直接把占位消息替换为最终内容，聊天气泡干净无冗余。'},
+    {t:'msg', from:'bh', to:'ms', label:'长文 → sendMarkdownCard（interactive 卡片）', code:['FeishuMessagingClient.sendMarkdownCard'],
+     what:'超过 4000 字改发 Markdown 卡片（支持标题/列表/代码块），占位消息改为「✅ 回复已生成（见下方卡片）」。超 28000 字截断。',
+     why:'text 消息类型不支持 Markdown 渲染，卡片是飞书里唯一"好看"的长文载体。卡片也发不出去时，退化为占位消息截断展示——三级降级，永不丢回复。'},
+    {t:'msg', from:'fs', to:'u', label:'用户看到最终回复', ret:true,
+     what:'整个链路结束。用户视角：发消息 → 秒回占位 → 看着内容长出来 → 得到完整回答。'}
+  ]
+},
+{
+  id:'manage', name:'④ 管理面操作', seqName:'Bot 管理面（CRUD / 启停 / 测试连接）',
+  seqDesc:'设置页全部管理动作的调用链 —— 状态永远从领域聚合读取',
+  actors:[
+    {id:'u',   name:'用户',             sub:'设置页', c:COLORS.user},
+    {id:'fe',  name:'桌面端前端',        sub:'FeishuBotsSettings.tsx', c:COLORS.fe},
+    {id:'tc',  name:'BotController',    sub:'trigger REST', c:COLORS.trigger},
+    {id:'uc',  name:'FeishuBotUseCase', sub:'case · IBotApi 实现', c:COLORS.case},
+    {id:'gw',  name:'连接网关',          sub:'stateOf / start / stop', c:COLORS.infra},
+    {id:'st',  name:'仓储+凭据',         sub:'feishu_bot / .credentials.yaml', c:COLORS.cred}
+  ],
+  steps:[
+    {t:'msg', from:'u', to:'fe', label:'打开 设置 → 飞书 Bot', phase:'列表',
+     what:'设置页左侧导航新增「飞书 Bot」项（AI 能力组）。',
+     why:'入口放在 AI 能力组、数字人之后——Bot 本质上是"对外的一种 Agent 化身"。'},
+    {t:'msg', from:'fe', to:'tc', label:'GET /api/harness/bots', code:['BotController.list'],
+     what:'拉取全部 Bot。trigger 层原样转发给用例。'},
+    {t:'msg', from:'tc', to:'uc', label:'listBots()', code:['FeishuBotUseCase.listBots'],
+     what:'用例把聚合转成 FeishuBotDTO——注意 DTO 里永远没有 secret，只有 secretConfigured 布尔值。',
+     why:'出参安全：DTO 设计从源头保证凭证不外泄，前端想显示也显示不了。'},
+    {t:'msg', from:'uc', to:'gw', label:'stateOf(botId) / lastErrorOf(botId)', ret:true, code:['FeishuWsGateway.stateOf','IFeishuBotConnectionPort.stateOf'],
+     what:'连接状态（IDLE/CONNECTING/CONNECTED/ERROR）和最近错误，直接来自聚合的运行时态。',
+     why:'前端状态灯的四种颜色就是这四个状态的一一映射。领域层说"业务语言"，前端只做翻译。'},
+    {t:'msg', from:'u', to:'fe', label:'手动添加 / 编辑（弹窗）', phase:'配置', code:['FeishuBotsSettings.saveManual'],
+     what:'一键绑定之外的手动路径：粘贴已有应用的 App ID / Secret。编辑时 Secret 留空=保持不变。',
+     why:'两条路径覆盖两类用户：小白扫码即走，老手（已有企业应用）粘贴凭证。'},
+    {t:'msg', from:'fe', to:'st', label:'POST /api/harness/bots（secret → 凭据文件）', code:['FeishuBotUseCase.saveBot','ICredentialProviderPort.set'],
+     what:'用例先把明文 secret 写进凭据文件（只在传入时），再保存聚合。',
+     why:'应用 ID 换绑被禁止（改动即报错），因为 agentId 派生与会话历史都锚定在原 Bot 上。'},
+    {t:'msg', from:'u', to:'gw', label:'启用 / 停用', phase:'生命周期', code:['FeishuBotUseCase.enableBot','FeishuBotUseCase.disableBot'],
+     what:'enable：校验 secret 已配置 → 聚合 enable() → save → 网关 start。disable：网关 stop → 聚合 disable → save。',
+     why:'注意顺序：先落库再连网。这样即使 start 失败，重启后仍会按 enabled=1 自动重试拉起。'},
+    {t:'msg', from:'fe', to:'gw', label:'测试连接（最长等 10 秒握手）', ret:true, code:['FeishuBotUseCase.testBot'],
+     what:'已在线直接返回状态；未在线则发起连接并轮询等待 CONNECTED 或 ERROR，把结果告诉用户。',
+     why:'这是"配置错误早暴露"的设计：appId 写错、secret 不对，10 秒内就能从 lastError 看到，而不是等第一条消息发进来才发现。'},
+    {t:'msg', from:'uc', to:'st', label:'删除：stop + deleteByBotId', ret:true, code:['FeishuBotUseCase.deleteBot'],
+     what:'先断连接再删库。凭据文件里的 secret 键保留（重装同名 Bot 可复用）。',
+     why:'删除是管理面唯一有副作用的破坏性操作，前端有 confirm 弹窗护栏。'}
+  ]
+}
+];
+
+// 左侧代码树数据
+const TREE = [
+  {pkg:'trigger · HTTP 触发器', color:COLORS.trigger, classes:[
+    {name:'BotController', desc:'REST /api/harness/bots', methods:[
+      {sig:'startPairing()', note:'POST /pairing 发起一键绑定', scene:'pairing'},
+      {sig:'pairingStatus()', note:'GET /pairing/{id} 查进度', scene:'pairing'},
+      {sig:'save() / update()', note:'创建 / 更新 Bot', scene:'manage'},
+      {sig:'enable() / disable()', note:'启停长连接', scene:'manage'},
+      {sig:'test()', note:'测试连接（握手 10s）', scene:'manage'},
+      {sig:'list() / delete()', note:'列表 / 删除', scene:'manage'}
+    ]},
+    {name:'AgentController', desc:'既有 Agent HTTP（复用）', methods:[
+      {sig:'sendMessageStreaming()', note:'Bot 流式回复走的管线', scene:'inbound'}
+    ]}
+  ]},
+  {pkg:'api · 契约', color:COLORS.api, classes:[
+    {name:'IBotApi', desc:'Bot 管理用例契约', methods:[
+      {sig:'startPairing / pairingStatus', note:'一键绑定三方法', scene:'pairing'},
+      {sig:'enableBot / disableBot / testBot', note:'生命周期', scene:'manage'}
+    ]},
+    {name:'IAgentUseCase', desc:'Agent 流式用例（复用）', methods:[
+      {sig:'sendMessageStreaming()', note:'4 个 sink 外泄事件流', scene:'inbound'}
+    ]}
+  ]},
+  {pkg:'case · 用例编排', color:COLORS.case, classes:[
+    {name:'FeishuPairingUseCase', desc:'一键绑定 · 轮询状态机', methods:[
+      {sig:'startPairing()', note:'begin + 起守护轮询线程', scene:'pairing'},
+      {sig:'run()', note:'poll 循环：pending/slow_down/终态', scene:'pairing'},
+      {sig:'complete()', note:'secret 入文件→建聚合→自动上线', scene:'pairing'},
+      {sig:'pairingStatus()', note:'前端 2s 轮询的进度源', scene:'pairing'}
+    ]},
+    {name:'FeishuBotUseCase', desc:'管理用例（IBotApi 委托入口）', methods:[
+      {sig:'saveBot()', note:'secret 只写凭据文件', scene:'manage'},
+      {sig:'enableBot() / disableBot()', note:'先落库再连网', scene:'manage'},
+      {sig:'testBot()', note:'等待握手结果', scene:'manage'},
+      {sig:'listBots() / deleteBot()', note:'列表 / 删除', scene:'manage'}
+    ]},
+    {name:'FeishuBotInboundHandler', desc:'入站消息 → 流式回复编排', methods:[
+      {sig:'handle()', note:'每 Bot 单线程串行队列', scene:'inbound'},
+      {sig:'process()', note:'占位→流式→终态渲染', scene:'inbound'},
+      {sig:'StreamReply.maybeFlush()', note:'1.5s 节流编辑', scene:'inbound'},
+      {sig:'StreamReply.onToolCall()', note:'🔧/✅ 工具状态推送', scene:'inbound'}
+    ]},
+    {name:'AgentUseCase（复用）', desc:'既有 Agent 管线入口', methods:[
+      {sig:'sendMessageStreaming()', note:'delta/toolCall/finish sink', scene:'inbound'}
+    ]}
+  ]},
+  {pkg:'domain · 领域', color:COLORS.domain, classes:[
+    {name:'FeishuBotAggregate', desc:'Bot 聚合根', methods:[
+      {sig:'deriveAgentId(chatId)', note:'会话→独立 Agent（隔离互斥）', scene:'inbound'},
+      {sig:'shouldHandle()', note:'群聊 @过滤策略', scene:'inbound'},
+      {sig:'onConnected()/onError()…', note:'连接状态迁移', scene:'lifecycle'}
+    ]},
+    {name:'FeishuEventDeduplicator', desc:'事件去重', methods:[
+      {sig:'isDuplicate()', note:'message_id · 2000 FIFO Set', scene:'inbound'}
+    ]},
+    {name:'IFeishuPairingPort / MessagingPort…', desc:'领域端口（4+1 个）', methods:[
+      {sig:'IFeishuInboundHandler.handle()', note:'入站消息端口', scene:'inbound'},
+      {sig:'IFeishuBotConnectionPort', note:'start/stop/stateOf', scene:'lifecycle'}
+    ]}
+  ]},
+  {pkg:'infrastructure · 适配器', color:COLORS.infra, classes:[
+    {name:'FeishuWsGateway', desc:'官方 SDK WS 长连接', methods:[
+      {sig:'start()', note:'幂等建连 + autoReconnect', scene:'lifecycle'},
+      {sig:'onMessage()', note:'去重/过滤/解析后转发', scene:'inbound'},
+      {sig:'autoStartEnabledBots()', note:'应用就绪自动拉起', scene:'lifecycle'},
+      {sig:'stop() / stateOf()', note:'停用 / 状态读取', scene:'manage'}
+    ]},
+    {name:'FeishuPairingClient', desc:'RFC 8628 HTTP 协议', methods:[
+      {sig:'begin()', note:'action=begin 拿绑定页 URL', scene:'pairing'},
+      {sig:'poll()', note:'400+JSON 是正常 pending 语义', scene:'pairing'}
+    ]},
+    {name:'FeishuMessagingClient', desc:'出站消息三级渲染', methods:[
+      {sig:'sendText()', note:'发占位/终态文本', scene:'inbound'},
+      {sig:'updateText()', note:'流式编辑（失败静默）', scene:'inbound'},
+      {sig:'sendMarkdownCard()', note:'长文卡片（28000 截断）', scene:'inbound'}
+    ]},
+    {name:'FeishuBotRepository / DAO', desc:'feishu_bot 表', methods:[
+      {sig:'save() / findByBotId()', note:'聚合↔PO 映射', scene:'manage'}
+    ]}
+  ]},
+  {pkg:'桌面端前端 · React', color:COLORS.fe, classes:[
+    {name:'FeishuBotsSettings.tsx', desc:'设置页 · 飞书 Bot', methods:[
+      {sig:'startPairing()', note:'发起绑定 + 2s 轮询进度', scene:'pairing'},
+      {sig:'openPairingUrl()', note:'invoke open_external 唤起浏览器', scene:'pairing'},
+      {sig:'saveManual()', note:'手动添加/编辑弹窗', scene:'manage'},
+      {sig:'testBot() / toggleBot()', note:'测试 / 启停', scene:'manage'}
+    ]},
+    {name:'agent-client.ts', desc:'本地 API 客户端', methods:[
+      {sig:'request()', note:'统一鉴权/超时/重试', scene:'manage'}
+    ]}
+  ]}
+];
+</script>
+<script>
+/* ══════════ 渲染与交互 ══════════ */
+
+let curScene = 0, curStep = -1, playing = false, playTimer = null;
+
+const $tabs = document.getElementById('tabs');
+const $tree = document.getElementById('tree');
+const $seqWrap = document.getElementById('seqWrap');
+const $rp = document.getElementById('rp');
+const $rpEmpty = document.getElementById('rpEmpty');
+const $pos = document.getElementById('pos');
+
+/* ── 顶部场景 Tab ── */
+SCENES.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.className = 'tab' + (i === 0 ? ' active' : '');
+  b.textContent = s.name;
+  b.onclick = () => switchScene(i);
+  $tabs.appendChild(b);
+});
+
+/* ── 左侧代码树 ── */
+function buildTree() {
+  $tree.innerHTML = '';
+  TREE.forEach(pkg => {
+    const pd = document.createElement('div');
+    pd.className = 'pkg';
+    pd.innerHTML = `<div class="pkg-h"><span class="dot" style="background:${pkg.color}"></span>${pkg.pkg}</div>`;
+    pkg.classes.forEach(cls => {
+      const cd = document.createElement('div');
+      cd.className = 'cls';
+      const head = document.createElement('div');
+      head.className = 'cls-h';
+      head.innerHTML = `<span class="ico" style="background:${pkg.color}22;border:1px solid ${pkg.color}"></span><b>${cls.name}</b><span class="arrow">▶</span>`;
+      const body = document.createElement('div');
+      body.className = 'mth';
+      cls.methods.forEach(m => {
+        const md = document.createElement('div');
+        md.className = 'm';
+        md.dataset.scene = m.scene;
+        md.innerHTML = `<code>${m.sig}</code><span>${m.note}</span>`;
+        md.onclick = () => jumpToMethod(m.scene, cls.name, m.sig);
+        body.appendChild(md);
+      });
+      head.onclick = () => cd.classList.toggle('open');
+      cd.appendChild(head); cd.appendChild(body);
+      pd.appendChild(cd);
+    });
+    $tree.appendChild(pd);
+  });
+}
+
+/* ── 中间时序图 ── */
+function renderScene() {
+  const s = SCENES[curScene];
+  $seqWrap.innerHTML = `
+    <div class="seq-head"><h2>${s.seqName}</h2></div>
+    <p style="font-size:12px;color:var(--ink2);margin:0 4px 10px">${s.seqDesc}</p>
+    <div class="seq">
+      <div class="actors" id="actorBar" style="grid-template-columns:repeat(${s.actors.length},1fr)">
+        ${s.actors.map(a => `<div class="actor"><span class="box" style="background:${a.c}">${a.name}</span><span class="sub">${a.sub}</span></div>`).join('')}
+      </div>
+      <div style="position:relative">
+        <div class="lifelines" style="grid-template-columns:repeat(${s.actors.length},1fr)">
+          ${s.actors.map(() => '<div class="lifeline"></div>').join('')}
+        </div>
+        <div class="steps" id="steps"></div>
+      </div>
+      <div class="legend"><span><i></i>调用</span><span><i class="d"></i>返回</span><span>↻ 自处理</span><span>▪ 虚线框 = 循环/阶段</span></div>
+    </div>`;
+  const $steps = $seqWrap.querySelector('#steps');
+  let lastPhase = null;
+  s.steps.forEach((st, i) => {
+    // 阶段分隔
+    if (st.phase && st.phase !== lastPhase) {
+      lastPhase = st.phase;
+      const ph = document.createElement('div');
+      ph.className = 'phase';
+      ph.innerHTML = `<span class="tag">${st.phase}</span><span class="ln"></span>`;
+      $steps.appendChild(ph);
+    }
+    const el = document.createElement('div');
+    el.className = 'step';
+    el.dataset.idx = i;
+
+    if (st.t === 'self') {
+      el.innerHTML = `<div class="selfloop">${st.frag ? `<b style="color:var(--warn);font-weight:600">${st.frag}</b> ·` : ''}${st.label}</div>`;
+    } else {
+      const fi = s.actors.findIndex(a => a.id === st.from);
+      const ti = s.actors.findIndex(a => a.id === st.to);
+      const x1 = ((fi + 0.5) / s.actors.length * 100).toFixed(2), x2 = ((ti + 0.5) / s.actors.length * 100).toFixed(2);
+      const dir = ti > fi ? 'to-r' : (ti < fi ? 'to-l' : '');
+      const cls = 'smsg ' + dir + (st.ret ? ' ret' : '');
+      const left = Math.min(+x1, +x2), width = Math.abs(+x2 - +x1);
+      const lm = (left + width / 2).toFixed(2);
+      el.innerHTML = `
+        <div class="${cls}">
+          <span class="snum">${i + 1}</span>
+          <span class="arrow-line" style="left:${left}%;width:${width}%"></span>
+          <span class="lbl" style="left:${lm}%">${st.label}</span>
+        </div>`;
+    }
+    el.onclick = () => selectStep(i, true);
+    $steps.appendChild(el);
+  });
+  curStep = -1;
+  updatePos();
+}
+
+/* ── 选中步骤：三方联动 ── */
+function selectStep(i, scroll) {
+  curStep = i;
+  const s = SCENES[curScene];
+  document.querySelectorAll('#steps .step').forEach((el, j) => {
+    el.classList.toggle('active', j === i);
+    el.classList.remove('dim');
+  });
+  // 相关方法高亮（左侧）
+  const st = s.steps[i];
+  const hot = new Set((st.code || []).map(c => c));
+  document.querySelectorAll('#tree .m').forEach(md => {
+    const scene = md.dataset.scene;
+    const sig = md.querySelector('code').textContent;
+    const clsName = md.closest('.cls').querySelector('b').textContent;
+    const full = clsName.split('（')[0].split(' ')[0] + '.' + sig.replace(/\(.*\)/, '()');
+    let hit = false;
+    for (const h of hot) {
+      const hCls = h.split('.')[0], hM = h.split('.')[1] || '';
+      if (sig.startsWith(hM.replace('()', '')) && (clsName.startsWith(hCls) || hCls.startsWith(clsName.split('.')[0]))) { hit = true; break; }
+      if (h.includes(sig.replace('()', ''))) { hit = true; break; }
+    }
+    md.classList.toggle('hot', hit);
+    if (hit) md.closest('.cls').classList.add('open');
+  });
+  renderExplain(st, i);
+  updatePos();
+  if (scroll) {
+    document.querySelectorAll('#steps .step')[i]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+}
+
+/* ── 右侧说明 ── */
+function renderExplain(st, i) {
+  const s = SCENES[curScene];
+  const act = s.actors.find(a => a.id === (st.from || st.at));
+  const fromA = st.t === 'self' ? null : s.actors.find(a => a.id === st.from);
+  const toA = st.t === 'self' ? null : s.actors.find(a => a.id === st.to);
+  let flow = '';
+  if (fromA && toA) {
+    flow = `<span class="who" style="background:${fromA.c}">${fromA.name}</span><span class="ar">${st.ret ? '←──' : '──▶'}</span><span class="who" style="background:${toA.c}">${toA.name}</span>`;
+  } else {
+    const a = s.actors.find(a => a.id === st.at);
+    flow = `<span class="who" style="background:${a.c}">${a.name}</span><span class="ar">↻ 自处理</span>`;
+  }
+  const codes = (st.code || []).map(c => `<span class="chip" onclick="locateChip('${c}')">${c}</span>`).join('');
+  $rp.innerHTML = `
+    ${st.phase ? `<span class="rp-phase">${st.phase}</span>` : ''}
+    <div class="rp-flow">${flow}</div>
+    <div class="rp-title">${i + 1}. ${st.label}</div>
+    <div class="rp-what">${st.what}</div>
+    ${st.why ? `<div class="rp-why"><b>💡 为什么这样设计</b><br>${st.why}</div>` : ''}
+    ${codes ? `<div class="rp-code"><span class="rp-code-t">涉及代码（点击在左侧高亮）</span><div class="code-chips">${codes}</div></div>` : ''}
+    <div class="rp-nav">
+      <button onclick="stepMove(-1)">← 上一步</button>
+      <button onclick="stepMove(1)">下一步 →</button>
+    </div>`;
+  $rpEmpty.style.display = 'none';
+  $rp.classList.add('show');
+}
+
+window.locateChip = function (c) {
+  const [cls, m] = [c.split('.')[0], c.split('.')[1] || ''];
+  document.querySelectorAll('#tree .m').forEach(md => {
+    const cn = md.closest('.cls').querySelector('b').textContent.split('（')[0].split(' ')[0];
+    const sig = md.querySelector('code').textContent;
+    const hit = cn.startsWith(cls) && sig.replace(/\(.*\)/, '').startsWith(m.replace(/\(.*\)/, '').replace('()', ''));
+    md.classList.toggle('hot', hit);
+    if (hit) { md.closest('.cls').classList.add('open'); md.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  });
+};
+
+/* ── 左树点击 → 跳到该场景第一个关联步骤 ── */
+function jumpToMethod(sceneId, clsName, sig) {
+  if (SCENES[curScene].id !== sceneId) switchScene(SCENES.findIndex(s => s.id === sceneId));
+  // 找 code 数组里类名或方法名匹配的步骤
+  const steps = SCENES[curScene].steps;
+  const mClean = sig.replace(/\(.*\)/, '').split('/')[0].trim();
+  let target = steps.findIndex(st => (st.code || []).some(c => {
+    const [cCls, cM] = [c.split('.')[0], (c.split('.')[1] || '').replace('()', '')];
+    return clsName.startsWith(cCls) && (mClean === '' || cM.startsWith(mClean) || mClean.startsWith(cM));
+  }));
+  if (target < 0) target = steps.findIndex(st => (st.code || []).some(c => c.includes(mClean)));
+  selectStep(Math.max(0, target), true);
+}
+
+/* ── 场景切换 ── */
+function switchScene(i) {
+  stopPlay();
+  curScene = i;
+  document.querySelectorAll('.tab').forEach((t, j) => t.classList.toggle('active', j === i));
+  renderScene();
+  $rp.classList.remove('show');
+  $rpEmpty.style.display = '';
+}
+
+/* ── 播放 / 步进 ── */
+function stepMove(d) {
+  const n = SCENES[curScene].steps.length;
+  let next = curStep + d;
+  if (next < 0) next = 0;
+  if (next >= n) { stopPlay(); next = n - 1; }
+  selectStep(next, true);
+}
+function updatePos() {
+  $pos.textContent = `${curStep + 1}/${SCENES[curScene].steps.length}`;
+}
+function stopPlay() {
+  playing = false;
+  clearTimeout(playTimer);
+  document.getElementById('playBtn').textContent = '▶ 播放';
+  document.getElementById('playBtn').classList.remove('on');
+}
+document.getElementById('playBtn').onclick = function () {
+  if (playing) { stopPlay(); return; }
+  playing = true;
+  this.textContent = '⏸ 暂停'; this.classList.add('on');
+  if (curStep >= SCENES[curScene].steps.length - 1) curStep = -1;
+  const tick = () => {
+    if (!playing) return;
+    stepMove(1);
+    if (curStep < SCENES[curScene].steps.length - 1) playTimer = setTimeout(tick, 2600);
+    else stopPlay();
+  };
+  tick();
+};
+document.getElementById('prevBtn').onclick = () => { stopPlay(); stepMove(-1); };
+document.getElementById('nextBtn').onclick = () => { stopPlay(); stepMove(1); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); stopPlay(); stepMove(1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); stopPlay(); stepMove(-1); }
+});
+
+/* ── 启动 ── */
+buildTree();
+renderScene();
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+/* ═══════════════════════════════════════════
+   响应式
+   ═══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .app { grid-template-columns: 56px minmax(0, 1fr); }
+  /* P1: 移动端侧边栏 overlay 模式 */
+  .sidebar-overlay-open .sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: 280px;
+    z-index: 1000;
+    grid-column: auto;
+    display: flex;
+    box-shadow: 4px 0 24px rgba(0,0,0,0.4);
+  }
+  .sidebar-overlay-open .sidebar .sidebar-expand-section {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .sidebar-overlay-open .sidebar .sidebar-collapsed-bar {
+    display: none;
+  }
+  .sidebar-overlay-open::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 999;
+  }
+  /* 移动端：默认收起，点击用 overlay 展开 */
+  .sidebar { padding: 18px 10px 6px; }
+  .sidebar .sidebar-expand-section { display: none; }
+  .sidebar .sidebar-collapsed-bar { display: flex; }
+  .sidebar-overlay-open .sidebar .sidebar-expand-section {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .sidebar-overlay-open .sidebar .sidebar-collapsed-bar {
+    display: none;
+  }
+  .messages { padding: 10px 14px 14px; }
+  .composer { padding: 0 14px 8px; }
+  .msg.user .msg-bubble { max-width: 90%; }
+}
+
+/* ═══════════════════════════════════════════

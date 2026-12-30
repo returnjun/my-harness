@@ -1,0 +1,26 @@
+services:
+  my-harness-site:
+    build:
+      context: .
+    image: my-harness-site:latest
+    container_name: my-harness-site
+    ports:
+      - "127.0.0.1:8091:80"
+    restart: unless-stopped
+    depends_on:
+      my-harness-web:
+        condition: service_started
+
+  my-harness-web:
+    image: my-harness:latest
+    container_name: my-harness-web
+    ports:
+      - "127.0.0.1:8090:8090"
+    environment:
+      DEEPSEEK_API_KEY: "${DEEPSEEK_API_KEY:-}"
+    volumes:
+      - ./data:/app/data
+      - ./plugins:/app/plugins
+      - ./.my-harness:/root/.my-harness
+      - ./workspaces:/app/workspaces
+    restart: unless-stopped

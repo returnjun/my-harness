@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh-CN" data-page-node-id="uDiWOo5vLWoUTLhbvVcUvw">
+<head data-page-node-id="y8M08KFICtsWdXHRHHR2pX">
+  <meta charset="utf-8" data-page-node-id="0s1CNoGxb1KGyYh8E4YKVZ">
+  <meta name="viewport" content="width=device-width, initial-scale=1" data-page-node-id="oaDt08KrFyFQiiY5PwBNhc">
+  <title>My Harness 使用教程 · 部署与插件接入</title>
+  <meta name="description" content="My Harness 分阶段使用教程：先体验 Harness，再部署插件服务并安装 JAR，最后完成商城与 MySQL 完整部署，以及 Java Native Plugin 开发。" data-page-node-id="kGzPTlt6EM6To5mF0C3nGt">
+  <meta name="keywords" content="My Harness 使用教程, Java Agent 部署, Java 插件开发, Native Plugin, Docker, MySQL" data-page-node-id="seo-keywords">
+  <meta name="robots" content="index,follow,max-image-preview:large" data-page-node-id="seo-robots">
+  <link rel="canonical" href="http://my-harness.localhost:8091/docs.html" data-page-node-id="seo-canonical">
+  <link rel="icon" href="assets/images/whale-logo.png" type="image/png" data-page-node-id="fIjoI2GB1sMXqO8aPSM8vW">
+  <meta property="og:type" content="article" data-page-node-id="s0P9Fldi8nLEEX69rEgMsW">
+  <meta property="og:site_name" content="My Harness" data-page-node-id="seo-og-site-name">
+  <meta property="og:locale" content="zh_CN" data-page-node-id="seo-og-locale">
+  <meta property="og:title" content="My Harness 使用教程 · 部署与插件接入" data-page-node-id="WS7G3ZigU5fGUZXkguY53Q">
+  <meta property="og:description" content="先体验 Harness，再部署插件服务并安装 JAR，最后完成商城与 MySQL 完整部署，以及 Java Native Plugin 开发。" data-page-node-id="AByTfpmUeBBmvJUQ9epASH">
+  <meta property="og:url" content="http://my-harness.localhost:8091/docs.html" data-page-node-id="seo-og-url">
+  <meta property="og:image" content="http://my-harness.localhost:8091/assets/images/harness-session.png" data-page-node-id="pmGxHO7bVtvFV6rWTkYddG">
+  <meta property="og:image:alt" content="My Harness Harness 会话控制台" data-page-node-id="seo-og-image-alt">
+  <meta name="twitter:card" content="summary_large_image" data-page-node-id="seo-twitter-card">
+  <meta name="twitter:title" content="My Harness 使用教程 · 部署与插件接入" data-page-node-id="seo-twitter-title">
+  <meta name="twitter:description" content="从启动 Harness、安装插件到完成 MySQL 部署与 Java Native Plugin 开发。" data-page-node-id="seo-twitter-description">
+  <meta name="twitter:image" content="http://my-harness.localhost:8091/assets/images/harness-session.png" data-page-node-id="seo-twitter-image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "name": "My Harness 使用教程",
+    "description": "从启动 Harness、安装插件到完成商城与 MySQL 部署，并开发 Java Native Plugin。",
+    "url": "http://my-harness.localhost:8091/docs.html",
+    "inLanguage": "zh-CN",
+        "image": "http://my-harness.localhost:8091/assets/images/harness-session.png"
+  }
+  </script>
+  <link rel="stylesheet" href="assets/css/style.css" data-page-node-id="1vniPi9PBFG8ojwR3oKkwp">
+</head>
+<body data-page-node-id="8p5UtkfhYLK0nCTNbFBXGt">
+  <div class="page-shell" data-page-node-id="pHMb7omDLcppH4aacuABvP">
+
+    <header class="site-header" data-page-node-id="ulPB3hETEXx5NtJrGBJW4K">
+      <div class="container header-inner" data-page-node-id="84bPFDwhxGAp8sBrG4C7Ha">
+        <a class="brand" href="/index.html" title="回到首页" data-page-node-id="6gJghSuu1LyTlkLd4qSxDY">
+          <span class="brand-mark" data-page-node-id="tvebRMJLiqpLF0GM7OEdFp"><img src="assets/images/whale-logo.png" alt="My Harness" data-page-node-id="TNtdjXQQ1KMByO8EZaoFZl"></span>
+          <span class="brand-text" data-page-node-id="8GBl7iYJeFXcmqjoPjt8h9"><strong data-page-node-id="JyB8i5T7IvjjTfTtXClSar">My Harness</strong><small data-page-node-id="aqvIUZJOpUiXuKaYqG9mJE">Java Agent Harness</small></span>
+        </a>
+        <nav class="site-nav" aria-label="主导航" data-page-node-id="2m5z68zkh4tbT5qfVU8fIj">
+          <a href="/index.html#runtime" data-page-node-id="yTdZTguDhvNWonCUHAezzH">运行时</a>
+          <a href="/index.html#plugins" data-page-node-id="p3DnhsIsr1N9BqOSAwcQy5">插件社区</a>
+          <a href="/docs.html" data-page-node-id="Wb45Ht5JMaLWLPB5NEG0BO">使用教程</a>
+          <a href="/document/index.html" target="_blank" rel="noopener" data-page-node-id="kue5wlEDu10etWClF02GFX">学习教程</a>
+        </nav>
+        <div class="header-actions" data-page-node-id="Ul4a3Wd9IbQ5WYVDYoYWyF">
+          <button class="menu-button" type="button" aria-expanded="false" aria-controls="mobileNav" data-page-node-id="xeDJWtdYeYPzYaPswmZHG6">菜单</button>
+        </div>
+      </div>
+      <div class="mobile-nav container" id="mobileNav" data-page-node-id="q0UEnC0pvoW6gK4ZhEevvF">
+        <a href="/index.html#runtime" data-page-node-id="TMGdZR7iXVXgkae0yrUonV">运行时</a>
+        <a href="/index.html#plugins" data-page-node-id="eKS4aMvrN3CGvoBCStRqS5">插件社区</a>
+        <a href="/docs.html" data-page-node-id="iwDlAnZnIBBiob3abzTxYN">使用教程</a>
+        <a href="/document/index.html" target="_blank" rel="noopener" data-page-node-id="L7OQLFHA9EaAgYEa4mlJ9k">学习教程</a>
+      </div>
+    </header>
+
+    <main data-page-node-id="UCwnF2Y8aD3FiNhoJy4EPD">
+      <section class="page-hero" data-page-node-id="1urn0a3EolOijSD3o7lHur">
+        <div class="container" data-page-node-id="ONsJXdS7RZG1jPyjhdqBzS">
+          <span class="section-tag" data-page-node-id="A41IZEyAquxKtDs3MR8NU9">Get Started</span>
+          <h1 data-page-node-id="0F7f6iOzc3GHhp2WlhHHKY">最短路径体验<br data-page-node-id="IwEjk0q9i2rCqKaHzrTQh0">完整 Agent 运行时</h1>
+          <p data-page-node-id="NesheL4yImWWRUln80rd5z">按“先体验 Harness，再安装一个插件，最后完整部署和开发插件”的路径操作。每一步都有可复制的命令，第一次使用不需要先理解全部架构。</p>
+        </div>
+      </section>
+
+      <div class="container docs-layout" data-page-node-id="53UzkpraP9jdWzD5rl7GVw">
+        <aside class="docs-sidebar" data-page-node-id="yNFuGuQXRjbBmoqSXV1uk8">
+          <a href="#quick-start" data-page-node-id="XltDbp7uACGaDtnnIOPg0K">1. 最小体验</a>
+          <a href="#console" data-page-node-id="BWENY1YcOHqcD5gpwHVgWM">2. 控制台体验</a>
+          <a href="#api" data-page-node-id="c4urF17a3zRT8JDxkI9ZdL">2.1 API 调用</a>
+          <a href="#mall" data-page-node-id="8Thszq03hQWgwgFlDUDFa1">3. 完整商城案例</a>
+          <a href="#mysql" data-page-node-id="FSiYBunpSGUgK0wJ0K3YDS">4. 安装 MySQL 插件</a>
+          <a href="#plugins" data-page-node-id="00oNOCGgc5DvWmZ8E2Ptbn">5. 开发 Java 插件</a>
+          <a href="#publish" data-page-node-id="rp6cQheGjixoCBaJtDNktG">6. 发布与收录</a>
+          <a href="#ops" data-page-node-id="qAWHHnAFSkjnhBLRh6FC9q">7. 完整部署与安全</a>
+          <a href="#schema" data-page-node-id="oDo5DP3qX79cys6H5Dr4ID">8. MySQL 库表导入</a>
+          <a href="#datasource" data-page-node-id="o7deD1cdx7rrr4dq1EW6nJ">9. H2 与 MySQL</a>
+          <a href="#checklist" data-page-node-id="4J6VoLGBbBHWKj6RCIDKFM">10. 上线检查清单</a>
+          <a href="#faq" data-page-node-id="VZ2UFTvGh2kQz38WuzBZrq">11. 常见问题</a>
+        </aside>
+
+        <article class="docs-content" data-page-node-id="oS8jKceUzxYAJt2orXT7lz">
+
+          <section id="quick-start" data-page-node-id="8Vqu0HdwNXhhj2A8UNfAnT">
+            <h2 data-page-node-id="UWExJW1KWA8juLJGkcIgP1">1. 最小体验与完整部署入口</h2>
+            <p>先在项目根目录构建镜像，使用 Web 控制台和 H2 测试运行时。</p>
+            <h3 data-page-node-id="start-path-minimal">第一步：单容器体验 Harness</h3>
+            <pre><code>docker build -t my-harness:latest .
+docker run -d \
+  --name my-harness-web \
+  --restart unless-stopped \
+  -p 127.0.0.1:8090:8090 \
+  --add-host=host.docker.internal:host-gateway \
+  -e DEEPSEEK_BASE_URL='http://host.docker.internal:8777/v1' \
+  -e DEEPSEEK_API_KEY='你的模型 API Key' \
+  -e DEEPSEEK_DEFAULT_MODEL='glm-5.3-flash' \
+  -v mh-web-data:/app/data \
+  -v mh-web-storage:/app/storage \
+  my-harness:latest</code></pre>
+            <p data-page-node-id="start-path-visit">浏览器打开 <code data-page-node-id="start-path-url">http://127.0.0.1:8090/</code>，先进入「设置 → 模型设置 → 添加模型」，填写模型服务地址、模型名称和 API Key，保存后再新建工作区和会话，发送：<code data-page-node-id="start-path-prompt">请介绍一下你当前可以使用的工具，并说明哪些操作需要人工审批。</code></p>
+            <h3>第二步：安装本地插件</h3>
+            <p>在控制台的设置中打开插件管理，上传项目内的 <code>plugins/sample-tools.jar</code> 并启用。用下面的命令查看插件列表。</p>
+            <pre><code>curl http://127.0.0.1:8090/api/harness/plugins</code></pre>
+            <h3>第三步：按需部署商城</h3>
+            <p>为避免端口冲突，先停止上一步的容器。商城属于外部案例，需要自行构建其镜像并通过 <code>MALL_IMAGE</code> 指定本地镜像名。</p>
+            <p><a class="inline-link" href="/scripts/deploy-standard.sh" download>标准部署脚本</a>使用本地镜像和 host 网络启动两个容器，并挂载数据、存储和插件卷。</p>
+            <pre data-page-node-id="fMEDUesbkJaOAEsji1pzrj"><code data-page-node-id="a6MkDJT7MvqEj0truNlQ8m"># 在项目根目录执行，另需准备商城镜像并指定 MALL_IMAGE
+docker build -t my-harness:latest .
+bash docs/my-harness.localhost/scripts/deploy-standard.sh</code></pre>
+            <p data-page-node-id="roloZnvJ0WyMVIXwzjwuOR">启动后访问：</p>
+            <pre data-page-node-id="YprOg08gXyVhstW7sCArgF"><code data-page-node-id="FSIoXrISdCDhEGnSaF9siu">http://127.0.0.1:8090    # Harness Web
+http://127.0.0.1:18080   # 2D Weekend Mall</code></pre>
+            <p data-page-node-id="model-config-deploy">部署完成后打开 Harness，进入「设置 → 模型设置 → 添加模型」，填写模型服务地址、模型名称和 API Key，保存后即可开始对话。</p>
+            <p data-page-node-id="gu0QGivXM2m3qT0C4GHYno">验证插件：</p>
+            <pre data-page-node-id="gIriogxqva5hUKW0zPoc34"><code data-page-node-id="ro7w3hCvCefOaxAk0eGMkX">curl http://127.0.0.1:8090/api/harness/plugins</code></pre>
+            <div class="callout tip"><strong>安装商城插件</strong>　请在控制台的“设置 → 插件管理”中选择项目内的 <code>plugins/mall-weekend-assistant.jar</code>，安装并启用。</div>
+            <div class="callout tip" data-page-node-id="EtlgGBv4JVB67ZvFuVh3jU"><strong data-page-node-id="2dhP0mkzH8yVhTOHzWOEIb">验证：</strong>访问 <code>http://127.0.0.1:8090/api/harness/plugins</code>，确认 <code>mall-weekend-assistant</code> 已激活；商城访问地址为 <code>http://127.0.0.1:18080</code>。</div>
+          </section>
+
+          <section id="console" data-page-node-id="e5LQ0b5eGAYpDNs4vaKDA6">
+            <h2 data-page-node-id="YXz6sN0XYgE2ia4NfJFFR2">2. 使用 Web 控制台</h2>
+            <p data-page-node-id="ejzAPYBYclH9rCSWxKTQ2H">启动完成后，在浏览器打开：</p>
+            <pre data-page-node-id="D9Ha6NRpYVnp5Skw1Ydwr7"><code data-page-node-id="xcSlLK1TQgeCoecdBFjcl8">http://localhost:8090/</code></pre>
+            <ol class="step-list" data-page-node-id="vgQ5YYmHnvxX4DZWFf55Nb">
+              <li data-page-node-id="fvcU5otS7HUxPoJtRKbATP">新建或选择一个工作区，用于隔离文件操作和运行上下文。</li>
+              <li data-page-node-id="673NdRVcQFRHUHAPfTZolk">创建 Agent 会话，左侧可切换、恢复或删除会话。</li>
+              <li data-page-node-id="Y7j7IiQOKxBUn3pXsIEcvi">进入模型设置，确认默认 provider、model 与 API Key。</li>
+              <li data-page-node-id="VwzdPzlZDQlaiumTt36ean">发送第一条消息，观察 SSE 流式输出和工具卡片。</li>
+              <li data-page-node-id="xSLl0SDCF6DvhGJuQTmKUC">需要人工确认时，在审批面板批准或拒绝任务。</li>
+              <li data-page-node-id="kZJ4p89ksF4547cHeJ753p">打开插件页面，安装、启用、停用或配置插件。</li>
+            </ol>
+            <p data-page-node-id="20E7PpQh1OhBA188tUk8JF">控制台原生实现了 Markdown 渲染、代码高亮、DOMPurify XSS 净化、历史会话回放、轨迹视图、插件启停与审批处理。</p>
+          </section>
+
+          <section id="api" data-page-node-id="KguGGwalqAqegGvO5BQe38">
+            <h2 data-page-node-id="x0F1jxuWEYtCZx6aOIE1KV">2.1 用 API 发起第一条消息</h2>
+            <p data-page-node-id="vmJH4hD7iDN9BjoWWeYiKZ">阻塞式接口适合脚本测试；SSE 接口适合观察流式行为：</p>
+            <pre data-page-node-id="WWV7hnPK2YYpsNECkCEuDm"><code data-page-node-id="0BPhYWAXbpOcf1KEBf95UW">curl -X POST http://localhost:8090/api/agent/message \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "agentId": "local-agent",
+    "message": "Hello!",
+    "provider": "deepseek",
+    "model": "gpt-5.5",
+    "maxTokens": 8192,
+    "cwd": "."
+  }'</code></pre>
+            <pre data-page-node-id="0CY0d3PY8nC80VOCrYAyG5"><code data-page-node-id="p55CHB7BJdaiYsO1pAGWkZ">curl -N -X POST http://localhost:8090/api/agent/stream \
+  -H 'Content-Type: application/json' \
+  -d '{"agentId": "local-agent", "message": "介绍这个项目的架构"}'</code></pre>
+            <div class="callout" data-page-node-id="Y6ONx1nbtCNq38e9ZfkJjH"><strong data-page-node-id="0hrQ7sDiHbprkD8XZV8RTK">注意：</strong>如果配置了 <code data-page-node-id="vBakJYXPTrdCFoqIBdCBbr">harness.auth.api-keys</code>，请求需额外携带 <code data-page-node-id="ZFmoFnNrKA5zZSSd4rFcQn">X-API-Key: your-api-key</code> 或 <code data-page-node-id="XlgZJ9teTCNjHK1QVoa3G8">Authorization: Bearer your-api-key</code>。</div>
+          </section>
+
+          <section id="mall" data-page-node-id="EDg3TDYHqgWsOcb84Mvjxm">
+            <h2 data-page-node-id="dEnzepQxTv6Rfwcd6jyvU9">3. 完整商城案例：2D Weekend Mall</h2>
+            <p data-page-node-id="0UAnJfpEdXcrSWFkkFijFE">2D Weekend Mall 是完整部署阶段的 PC 虚拟商城，商品、购物车、订单、支付和物流在浏览器闭环。使用标准部署脚本即可启动 Harness 与商城服务，再通过 Harness 插件管理安装客服插件 JAR。</p>
+            <h3 data-page-node-id="mall-compose">推荐：执行标准部署脚本</h3>
+            <pre data-page-node-id="mall-compose-command"><code data-page-node-id="mall-compose-code"># 在项目根目录执行，另需准备商城镜像并指定 MALL_IMAGE
+docker build -t my-harness:latest .
+bash docs/my-harness.localhost/scripts/deploy-standard.sh</code></pre>
+            <p>打开 <code>http://127.0.0.1:18080/</code> 访问商城。请在控制台的“设置 → 插件管理”中选择项目内的 <code>plugins/mall-weekend-assistant.jar</code>，安装并启用。配置 <code>mall.base-url=http://127.0.0.1:18080</code>，服务令牌与商城的 <code>MALL_SERVICE_TOKEN</code> 保持一致。</p>
+            <h3 data-page-node-id="xB56nzPKEHEkkSmEpEGleE">源码开发时启动商城</h3>
+            <p data-page-node-id="mall-source-note">只有需要修改商城源码时才使用下面的本地启动方式；普通部署请使用上面的标准部署脚本。</p>
+            <pre><code># 在准备好外部商城源码的目录执行
+cd 2d-weekend-mall
+
+mvn -pl mall-app spring-boot:run</code></pre>
+            <p data-page-node-id="6CaZnee1HjVQ0Ca7QBZ9AV">打开 <code data-page-node-id="Wfkq0CBfOAlhEC6afgLt9R">http://localhost:18080</code>，默认演示用户是 <code data-page-node-id="GUAh5o0KooXS4OtxRzsTvt">customer-1</code>。</p>
+            <h3 data-page-node-id="9mOJpPRv8hUKv07EQt2XE1">构建并安装客服插件</h3>
+            <pre data-page-node-id="lSt7aVmpBFCZCnMkjGmObU"><code data-page-node-id="bSFezZMxSwYuK3GkKq979S">mvn package
+
+JAR="$PWD/mall-agent-plugin/target/mall-agent-plugin-1.0.0-SNAPSHOT.jar"
+
+curl -X POST http://localhost:8090/api/harness/plugins/install \
+  -H 'Content-Type: application/json' \
+  -d "{
+    \"pluginId\": \"mall-weekend-assistant\",
+    \"displayName\": \"2D Weekend Mall Assistant\",
+    \"pluginVersion\": \"1.0.0\",
+    \"runtimeType\": \"JAVA_NATIVE\",
+    \"sourcePath\": \"$JAR\",
+    \"entrypoint\": \"mall-agent-plugin-1.0.0-SNAPSHOT.jar\"
+  }"
+
+curl -X POST http://localhost:8090/api/harness/plugins/run \
+  -H 'Content-Type: application/json' \
+  -d '{"pluginId":"mall-weekend-assistant"}'</code></pre>
+            <h3 data-page-node-id="3ZRl9Wle9M1ImnRQPokOjk">配置商城凭证</h3>
+            <ul data-page-node-id="swAeCZt8OELDhdyC6ZlSO8">
+              <li data-page-node-id="gt8hHPNyQHtcMorj1w7vOJ">在 Harness 插件配置中设置 <code data-page-node-id="zcG0K9GLCUTbjiUSYAzM6I">mall.service-token</code>，与商城 <code data-page-node-id="7JnAzvvsDhj6RdzjTjFvXT">mall.security.service-token</code> 一致。</li>
+              <li data-page-node-id="dZwXDu27aDR5CFU8ODTWAe">建议设置 <code data-page-node-id="MCHAFZrOhDvdvUudEaEaPJ">mall.base-url</code> 为 <code data-page-node-id="WeeYJH9jMXyHIPmN64847u">http://127.0.0.1:18080</code>。</li>
+              <li data-page-node-id="E8pR0tnuZWicOel3GWBjDh">保存后停用并重新启用插件，确保重新执行 <code data-page-node-id="7diWkKwW7QEBM1FTzAcKxU">configure(context)</code>。</li>
+            </ul>
+            <p data-page-node-id="O9HCcFHkN6KT56VTn5YPJI">安装成功后，Agent 会看到 <code data-page-node-id="ufbWrx4vp9VuUjsjJXGwt6">plugin__mall-weekend-assistant__search_products</code> 等工具，可以搜索商品、查询订单和物流。</p>
+            <a class="btn btn-soft" href="/index.html#cases">返回案例列表</a>
+          </section>
+
+          <section id="mysql" data-page-node-id="HUzPYCyLYykaMffKRDnZiX">
+            <h2 data-page-node-id="bkZNXRCsnn6LUV91KN4daP">4. 插件服务：my-harness-mysql</h2>
+            <p>以下是独立 MySQL 管理后台与 AI 助手的接入示例。该服务不随项目提供，需另行准备相应源码与插件。若已启动静态站点，需调整端口以避免 8091 冲突。</p>
+            <h3 data-page-node-id="Uj0EEIDdFuuWBdmtmVTctT">启动管理后台</h3>
+            <pre><code># 在准备好外部示例源码的目录执行
+cd my-harness-mysql
+
+mvn clean package
+java -jar my-harness-mysql-app/target/my-harness-mysql-app-*.jar</code></pre>
+            <p data-page-node-id="pgoUPlunJ76aigICwo7qMc">打开 <code data-page-node-id="tZaOErdWfuGFU7R7A4wiDe">http://localhost:8091</code>，添加数据库连接后即可浏览表、执行 SQL 和查看 AI 分析。</p>
+            <h3 data-page-node-id="7vG7W9QbqB7OukpL1rUmyX">安装 MySQL 插件</h3>
+            <pre data-page-node-id="DxBc1ehHhw4TKEYYswuYCB"><code data-page-node-id="HwzGVWfWiaMdlAHd7Pfs3D">JAR="$PWD/my-harness-mysql-plugin/target/my-harness-mysql-plugin-0.1.0-SNAPSHOT.jar"
+
+curl -X POST http://localhost:8090/api/harness/plugins/install \
+  -H 'Content-Type: application/json' \
+  -d "{\"pluginId\":\"my-harness-mysql-plugin\",\"displayName\":\"My Harness MySQL Plugin\",\"pluginVersion\":\"0.1.0\",\"runtimeType\":\"JAVA_NATIVE\",\"sourcePath\":\"$JAR\",\"entrypoint\":\"my-harness-mysql-plugin-0.1.0-SNAPSHOT.jar\"}"
+
+curl -X POST http://localhost:8090/api/harness/plugins/activate \
+  -H 'Content-Type: application/json' \
+  -d '{"pluginId":"my-harness-mysql-plugin"}'</code></pre>
+            <table class="tool-table" data-page-node-id="Aljww2Zs4YN1oInJnMyijY">
+              <thead data-page-node-id="b2ZNQfobBxHHWwZddZNcVZ"><tr data-page-node-id="lH2dZE9tV74LwjQObwxvRw"><th data-page-node-id="0DY4PLJNB06uvgQBQOZtC3">工具</th><th data-page-node-id="YQ1g4NPI2Yv4Bl8c1BQton">能力</th></tr></thead>
+              <tbody data-page-node-id="dksE7AshEzzq23Lz3e9zcB">
+                <tr data-page-node-id="LwUqwA4xivcu0HJxvEzrtW"><td data-page-node-id="UQTftGn8eGPxMIDOajCClV">mysql_list_connections</td><td data-page-node-id="MXYpopUFCGMmuSMGg0ZPtp">列出本地已配置连接</td></tr>
+                <tr data-page-node-id="OHLpqFexGJd3lIFvzyNWUD"><td data-page-node-id="IE8VbGAdLiCEV3a1CGSao6">mysql_read_query</td><td data-page-node-id="BKPvjKlbxKlQIra3F21AsL">执行 SELECT、SHOW、DESC 等只读查询</td></tr>
+                <tr data-page-node-id="06PC6QPWB0nj3FX4dMGWfH"><td data-page-node-id="ILsko9lnaqFUfyuN5GeBNY">mysql_explain_query</td><td data-page-node-id="ZV9pOenWWEXdnGBcK7opDK">获取 SQL 执行计划</td></tr>
+                <tr data-page-node-id="aB5kdaoD4hCAtQdIE1XkuX"><td data-page-node-id="1JsoIHuZkfhj2WaSe1VC4I">mysql_performance_snapshot</td><td data-page-node-id="l3HC7GNHA1QRXKngOMXZXI">查看性能快照</td></tr>
+                <tr data-page-node-id="DxgU2GfM9KbcPXRy6nUwFn"><td data-page-node-id="aoe6k3mvuwXupRTXx7qt01">mysql_sql_review</td><td data-page-node-id="nw77Oq4jrizR7RgF9ang5s">本地 SQL 风险审计，不连库</td></tr>
+              </tbody>
+            </table>
+            <div class="callout" data-page-node-id="kVJqjvdnQM4MTsDp0ASqYI"><strong data-page-node-id="zFVg6DbPsr284KD3EDTFA8">安全边界：</strong>AI 链路全程只读，服务端会二次校验 SQL；写操作只能在 SQL 控制台勾选“写操作”并人工确认后执行。</div>
+          </section>
+
+          <section id="plugins" data-page-node-id="cBEBHALIGnx1JzcOu8KOF6">
+            <h2 data-page-node-id="95lLyYHDDVKCVfgmR31z0m">5. 插件开发教程 · SPI 与 AI Prompt</h2>
+            <p data-page-node-id="rTIu4mvw1xBB8TgGOj3oHO">插件先选择合适的运行模式，再实现 SPI 契约并注册工具。当前工程版本为 <code data-page-node-id="plugin-version">v0.1.9</code>，Java Native Plugin 只依赖 <code data-page-node-id="plugin-types">my-harness-types</code>，可用 archetype 生成骨架，再用安装脚本验证。</p>
+            <h3 data-page-node-id="plugin-archetype">用 v0.1.9 Archetype 生成工程</h3>
+            <pre data-page-node-id="plugin-archetype-command"><code data-page-node-id="plugin-archetype-code">cd /path/to/my-harness
+mvn -q -pl my-harness-types -am install -DskipTests
+mvn -q -pl plugins/my-harness-plugin-archetype install -DskipTests
+mvn archetype:generate \
+  -DarchetypeGroupId=dev.myharness \
+  -DarchetypeArtifactId=my-harness-plugin-archetype \
+  -DarchetypeVersion=0.1.9 \
+  -DgroupId=com.acme -DartifactId=acme-weather-plugin \
+  -Dversion=1.0.0-SNAPSHOT -Dpackage=com.acme.weather \
+  -DpluginId=acme-weather -DpluginName="Acme Weather Plugin" \
+  -DpluginClass=WeatherPlugin -DinteractiveMode=false</code></pre>
+            <p data-page-node-id="plugin-archetype-layout">JAR 必须包含 <code data-page-node-id="plugin-yaml">META-INF/plugin.yaml</code> 和 <code data-page-node-id="plugin-spi">META-INF/services/dev.myharness.domain.spi.JavaHarnessPlugin</code>。工具最终以 <code data-page-node-id="plugin-tool-name">plugin__&lt;pluginId&gt;__&lt;toolName&gt;</code> 的名称提供给 Agent。</p>
+            <h3 data-page-node-id="plugin-install-script">打包并安装验证</h3>
+            <pre data-page-node-id="plugin-install-command"><code data-page-node-id="plugin-install-code">cd acme-weather-plugin
+mvn package
+bash /path/to/my-harness/scripts/install-plugin.sh \
+  --jar target/acme-weather-plugin-1.0.0-SNAPSHOT.jar \
+  --host http://127.0.0.1:8090</code></pre>
+            <table class="tool-table" data-page-node-id="yKDCttMJ2eJxvKdz0HFTIp">
+              <thead data-page-node-id="Koi7XVEHXvhCf42EeFEpVs"><tr data-page-node-id="SOysEB3LwxgWgDbyXpW8Fj"><th data-page-node-id="QVKTPf5TfLATNvC7j2VLd4">模式</th><th data-page-node-id="NG7zKh1uY5dqjMcnB4gHMG">适用场景</th></tr></thead>
+              <tbody data-page-node-id="aQZluoXMT5uBpmE8SsxhDe">
+                <tr data-page-node-id="FWUsZ34jB9NJnybJZpjbNt"><td data-page-node-id="pGsGemCfzqoCBkBCo6ZMun">Java Native</td><td data-page-node-id="lUrVoaKe3HPk9LFGavii0d">Java 工具、数据库/业务 API、低延迟进程内调用，使用 URLClassLoader 隔离。</td></tr>
+                <tr data-page-node-id="teBlAEldltje4uaTtvUE3Y"><td data-page-node-id="KRFzFREMmH7zDtU1xeAFAO">Node Bridge</td><td data-page-node-id="1aqaIITouOwEMtBw1SzUCd">复用 Node 生态，sidecar 进程以 JSON-RPC 与宿主通信。</td></tr>
+                <tr data-page-node-id="NEyJo7gXjchceIXheCUY3y"><td data-page-node-id="TBvtGY7iQpwKHBX6Q4mnPA">MCP stdio</td><td data-page-node-id="f5z7HtobcoadJskv04WZ5X">已有 MCP Server 能力接入，适合标准化工具生态。</td></tr>
+              </tbody>
+            </table>
+            <h3 data-page-node-id="uCXngCkNze6slfAxOdO3Jv">最小 Java 插件结构</h3>
+            <pre data-page-node-id="AsYifhkI1qfKxwNdQwlsrO"><code data-page-node-id="6JikmEW03kLbnMDv0corlX">your-plugin/
+├── pom.xml
+└── src/main/
+    ├── java/dev/myharness/plugin/
+    │   ├── YourPlugin.java
+    │   └── YourTool.java
+    └── resources/META-INF/
+        ├── plugin.yaml
+        └── services/dev.myharness.domain.spi.JavaHarnessPlugin</code></pre>
+            <p data-page-node-id="kXh3qpAlLCCFl2RVtrxHnt">宿主加载后会解析 plugin.yaml，创建插件实例，注册工具并进入生命周期管理；Agent 只能调用注册成功的工具。</p>
+            <h3 data-page-node-id="DEtMv8VmzawkbA2XVFHvM5">AI Prompt 1 · 需求到插件设计</h3>
+            <div class="prompt-card" data-page-node-id="s0ZJjMVVX3VvBSmajA4uRC">
+              <div class="prompt-head" data-page-node-id="rmvHaxCEEGe94t0gPEwDLV"><strong data-page-node-id="mVXtEBH8hoGOmvtHEoVqLR">需求拆解</strong><button class="copy-button" type="button" data-page-node-id="4EZx0NnwBYEmamof4gKmDL">复制</button></div>
+              <pre data-page-node-id="qqraV5oE7mdeYH15jzA8qn"><code data-page-node-id="CQAKtHbMN9LewVCEgKLs83">你是一名 Java Agent 插件架构师。请把下面的需求整理成 My Harness Java Native 插件设计文档：
+
+业务需求：【在这里粘贴需求】
+
+输出要求：
+1. 插件 ID、显示名、版本、运行时类型。
+2. 工具清单：工具名、用途、输入参数、返回结构、异常分支。
+3. 每个工具的风险等级：只读 / 写操作 / 高危操作。
+4. 需要外部配置的 key、默认值和校验规则。
+5. 下载/调用边界：允许访问的域名、超时、重试、审计点。
+6. 用表格列出实现文件、职责和依赖方向。</code></pre>
+            </div>
+            <h3 data-page-node-id="GVLCARWWJ8rNs9zDT4FEgw">AI Prompt 2 · 生成 Maven + SPI 骨架</h3>
+            <div class="prompt-card" data-page-node-id="691DD1HEReFFkTWEoO2kT0">
+              <div class="prompt-head" data-page-node-id="EpR51GdkiNDsJ3QWlYPkih"><strong data-page-node-id="co8K3ebXdSFR7FOQ3DR5ST">骨架生成</strong><button class="copy-button" type="button" data-page-node-id="L8aGqjOHhlwwZY4UhUgGxz">复制</button></div>
+              <pre data-page-node-id="QeYOraK9OffKrhBNdwVVPH"><code data-page-node-id="fXAQoBBa74RYmP9bD7QKJG">请根据下面的插件设计文档，生成一个可编译的 My Harness Java Native 插件骨架：
+
+插件名：【your-plugin】
+基础包名：【dev.myharness.plugin】
+Java 版本：17
+
+输出要求：
+1. pom.xml：不引入 Spring 容器，最小依赖。
+2. plugin.yaml：包含 pluginId、displayName、pluginVersion、runtimeType、entrypoint。
+3. JavaHarnessPlugin SPI 服务声明文件。
+4. YourPlugin 类：初始化、configure、start、stop 生命周期。
+5. YourTool 类：返回 ToolDefinition，实现 execute。
+6. 只输出文件，不要解释。文件路径注释放在每个文件块顶部。</code></pre>
+            </div>
+            <h3 data-page-node-id="feGXzIO4GvqWVdQD29nsBT">AI Prompt 3 · 生成业务工具实现</h3>
+            <div class="prompt-card" data-page-node-id="8707w0dvWHl8DDAe1EOEqt">
+              <div class="prompt-head" data-page-node-id="Tt2oAaBuzUd6YkTTdRCv3z"><strong data-page-node-id="f7iJbgpjteyrKG0UW6PESm">工具实现</strong><button class="copy-button" type="button" data-page-node-id="WS35Vt0CRzuwVkwtrJL4Y5">复制</button></div>
+              <pre data-page-node-id="ufQM8Z8GompdoM4m03Au7t"><code data-page-node-id="DFPpuPf6bPVp1X4L6R2X6D">请实现 Java Native 插件工具：
+
+工具名：【your_tool】
+功能：【查询业务数据 / 调用业务 API / 读取本地资源】
+输入参数：【参数名、类型、是否必填、校验规则】
+返回要求：【字段、示例、空结果结构】
+异常要求：【超时、认证失败、业务失败】
+
+实现要求：
+1. 不使用 Spring 注解，只依赖 SPI 和标准库。
+2. 输入必须校验，错误信息给 Agent 可读的结构。
+3. 外部 HTTP 请求要设置超时、失败分类和日志脱敏。
+4. 只做指定能力，不额外扩展写操作。
+5. 返回 Java 原生 Map/List/String，避免序列化到 UI 的副作用。</code></pre>
+            </div>
+            <h3 data-page-node-id="HVA5vP9GcJn1zroHbwlW6C">AI Prompt 4 · 打包、安装与验证</h3>
+            <div class="prompt-card" data-page-node-id="ooeS7kK3Rg6GGDPJgolnk1">
+              <div class="prompt-head" data-page-node-id="WL1LuZP7enlk9oczPwA9hY"><strong data-page-node-id="icjuFkXstjbXlnZh3jWHHq">安装验证</strong><button class="copy-button" type="button" data-page-node-id="Os86VtJFnncmec6Ce1VDrF">复制</button></div>
+              <pre data-page-node-id="B6eHQr3sAf0APwQHPjD3Hh"><code data-page-node-id="o0PfVhu6nnW4v1A7l6P97C">请根据当前插件项目生成验证文档：
+
+插件路径：【/absolute/path/to/your-plugin.jar】
+插件 ID：【your-plugin】
+Harness 地址：【http://localhost:8090】
+
+输出要求：
+1. mvn clean package 命令。
+2. /api/harness/plugins/install curl 命令。
+3. 插件启动或激活 curl 命令。
+4. 3 个能证明工具生效的 Agent Prompt。
+5. 3 个应触发错误分支的测试用例。
+6. 安装失败时的日志检查清单。</code></pre>
+            </div>
+            <div class="callout tip" data-page-node-id="fkyeNhA94rD7UbpQ99TMrG"><strong data-page-node-id="5XbMGRfRxnNzR4auSlxUXX">推荐流程：</strong>先用 Prompt 1 锁定边界，再用 Prompt 2 生成骨架；不要让 AI 直接一次性生成完整业务系统。工具应保持小而清晰，一个工具只做一类动作。</div>
+          </section>
+
+          <section id="publish" data-page-node-id="uA64OIWBs3XdH8PRUdi6BP">
+            <h2 data-page-node-id="dg1RAOG6vF4RlKtnwTqUKV">6. 发布插件到社区收录</h2>
+            <p data-page-node-id="YnYGn5GdFbHkQOy7vwOhau">插件开发完成并本地验证通过后，可以发布到 GitHub 与社区共享。社区通过 GitHub topic 统一收录插件——只要给仓库添加 <code data-page-node-id="id5z3QyCdUNeiV1Ajf7Mua">mh-plugin-java</code> 标签，就会出现在 <a class="inline-link" href="https://github.com/topics/mh-plugin-java" target="_blank" rel="noreferrer" data-page-node-id="e51TAfvTsZ5WClmHTEgqGb">github.com/topics/mh-plugin-java</a> 主题页，被其他开发者发现。</p>
+            <h3 data-page-node-id="BSBGBzzx9yNqChEvahGshq">发布步骤</h3>
+            <ol class="step-list" data-page-node-id="XsmUzB8SrijajNZBrrlGl6">
+              <li data-page-node-id="bhrYPezhFb74nyY8i3xyYJ">把插件源码推送到一个公开的 GitHub 仓库。</li>
+              <li data-page-node-id="gYUi3Pf5crZgd0jmzBJXDl">完善 README：插件能力、工具清单、安装命令、配置项和截图。</li>
+              <li data-page-node-id="bKOGPZHgMZEYGASgkanuOJ">建议附上构建好的 JAR（Release 附件或明确的构建命令）。</li>
+              <li data-page-node-id="KEDkKNMdegYBAHScJCFeFx">给仓库添加 <code data-page-node-id="kKqx6S6s36c8kCklggrida">mh-plugin-java</code> 标签（topic），等待被社区收录。</li>
+            </ol>
+            <h3 data-page-node-id="9UHGNwLsrP4pi374pm266g">添加收录标签</h3>
+            <p data-page-node-id="iaUcUKGsLyU6edMvbGfKBT">方式一：打开仓库主页，点击右上角 <strong data-page-node-id="RTkX9hcQEra07rYV6FIBHB">About</strong> 区域的设置图标，在 <strong data-page-node-id="01omrG5KDeC6U3uP9QD8de">Topics</strong> 输入框中添加 <code data-page-node-id="WJ96U1oE4YYo3Wa0E0qRPl">mh-plugin-java</code> 并保存。</p>
+            <p data-page-node-id="fq7O1nIKOZ3RIERZiOhFGG">方式二：使用 GitHub CLI 一行完成：</p>
+            <pre data-page-node-id="TYZphbLt14AC3oOkv7SEvW"><code data-page-node-id="vQqIq9DqSWpiQJ6UmsQmPs">gh repo edit --add-topic mh-plugin-java</code></pre>
+            <div class="callout tip" data-page-node-id="HXC32g8CoxeaY9haUFCYjC"><strong data-page-node-id="uSQ2X0LTggffh1HCKofDay">命名建议：</strong>仓库名推荐以 <code data-page-node-id="SIfsBziBwkmtNw0OJoyvO8">my-harness-</code> 为前缀（如 <code data-page-node-id="N1rlhcQEDQn5JLAtN9HNcY">my-harness-mysql</code>），README 首屏写清「这是一个 My Harness 插件」，方便检索与识别。</div>
+            <div class="callout" data-page-node-id="fKSdqy52VOcbJTIXIYfPT2"><strong data-page-node-id="nhcbbv9dlMs6XAnx1PHTcW">质量约定：</strong>被收录的插件应能直接构建或通过 Release 安装；写操作类工具请在 README 明确标注风险等级与所需审批配置。</div>
+            <a class="btn btn-primary" href="https://github.com/topics/mh-plugin-java" target="_blank" rel="noreferrer" data-page-node-id="PQdaRKHzWwxYXfhh6YS9ud">浏览社区插件</a>
+          </section>
+
+          <section id="ops" data-page-node-id="FamI7XIDWndun0jBhHT1KG">
+            <h2 data-page-node-id="iyyjIAtH0Giaxzs4ljk91H">7. 持久化部署与安全</h2>
+            <p><a class="inline-link" href="/scripts/deploy-standard.sh" download>标准部署脚本</a>使用本地 <code>my-harness:latest</code> 和通过 <code>MALL_IMAGE</code> 指定的商城镜像，创建持久化数据、存储和插件卷。</p>
+            <pre data-page-node-id="PhzB8FHyPK86x0POESgfhi"><code data-page-node-id="epy95B54sSMqYbcpUYJvyM"># 在项目根目录执行，另需准备商城镜像并指定 MALL_IMAGE
+docker build -t my-harness:latest .
+bash docs/my-harness.localhost/scripts/deploy-standard.sh</code></pre>
+            <p>脚本部署完成后，请在控制台的“设置 → 插件管理”中选择项目内的 <code>plugins/mall-weekend-assistant.jar</code>，安装并启用。</p>
+            <h3 data-page-node-id="qEGDEu6B5BkV0fDX81xXDZ">.env 关键配置项</h3>
+            <table class="tool-table" data-page-node-id="INtxTReCuUs5h6NH9oeRsM">
+              <thead data-page-node-id="DxTDSBGYATJgLBhiTYYwZD"><tr data-page-node-id="tCzrfKIN3YiijAwEYEWSl2"><th data-page-node-id="hDE4FBUABhjt9X4QcVywX0">变量</th><th data-page-node-id="9Mj9GboWJzBFyrj5yLO3pS">说明</th><th data-page-node-id="F83rGG8w5SEhqJ1ytPQWdI">建议</th></tr></thead>
+              <tbody data-page-node-id="XSQR6vy2vW3S9RE9DnIuxG">
+                <tr data-page-node-id="kCJ20ayANwK8Z16dzRreeo"><td data-page-node-id="j8KEar56fZNwndLjTa52rW"><code data-page-node-id="U4CNr2T4Ikecmef0oJAsfz">MALL_SERVICE_TOKEN</code></td><td data-page-node-id="8RYA8DUJKCm4je3qPFT3dL">商城与 Mall 插件之间的服务凭证</td><td data-page-node-id="AtmJbrO6Nd6w5EWtEp6dC7">改成随机值，两边必须一致</td></tr>
+                <tr data-page-node-id="pWsJfDEEqlF3wPQS7dE0Yh"><td data-page-node-id="KrvPiCg1ua3XpToqtNz84E"><code data-page-node-id="IMC7GJRa6fGwDNsecBUWzg">DEEPSEEK_BASE_URL</code></td><td data-page-node-id="9j8vVMENGOZ1tPz6bq16oX">Harness 调用 LLM 的网关地址</td><td data-page-node-id="1K251sdMRGojtBtECuftsy">容器内访问宿主机用 <code data-page-node-id="zRuMalSNQyU4yaHVWdCVXN">http://host.docker.internal:8777/v1</code></td></tr>
+                <tr data-page-node-id="J0iVqr8dm0l8HsqYFXPrWH"><td data-page-node-id="YQeX5LGwfxWVQ7n9X4aoSS"><code data-page-node-id="DBgKe58hHlzNmQH9RmJoG2">DEEPSEEK_API_KEY</code></td><td data-page-node-id="KbOQg4i5LovnmDniloqtPC">模型 API Key</td><td data-page-node-id="8qA0XZAMR9HBm8zHa85yt8">必填，否则对话无输出</td></tr>
+                <tr data-page-node-id="800SRTJRU1tBQ8PRpliARI"><td data-page-node-id="LynZmek33CqhNxQDRJGTgk"><code data-page-node-id="Zexk9JmHAL3XRUtxm55Cpn">DEEPSEEK_DEFAULT_MODEL</code></td><td data-page-node-id="QAFbAECWD0vrQutSClcXMv">默认模型</td><td data-page-node-id="w1QbOhTc7kBS3JsADLAVjN">如 <code data-page-node-id="61TLzZZdr9Pifh47akSPR5">glm-5.3-flash</code></td></tr>
+                <tr data-page-node-id="TOHiWkXfNT8I7UTLCWzQsP"><td data-page-node-id="LuKwwBcxgO2DhSJGqF3bCL"><code data-page-node-id="H5PdZoWAY407GPkMg0ubzb">HARNESS_PLUGIN_API_TOKEN</code></td><td data-page-node-id="WzeV8GYwxnF8hR8SlazZxb">插件接口写请求令牌</td><td data-page-node-id="bBWk7w28n3DeBU585wQTsc">暴露到非本机网络时必配</td></tr>
+              </tbody>
+            </table>
+            <div class="callout tip"><strong>网络配置</strong>　标准部署脚本使用 host 网络。若切换为 Docker 网桥，容器间应使用同一网络内的服务名进行访问。</div>
+            <h3 data-page-node-id="Or0iPNhQI9Xk1VS3k3GF17">本地构建</h3>
+            <pre data-page-node-id="78wvEzZ6qE7jVABaHE07E4"><code data-page-node-id="Xtrka5m2PtDHB8R1F4phju"># 在包含 my-harness 的目录执行
+cd my-harness
+
+mvn clean package -DskipTests
+
+java -jar my-harness-app/target/my-harness-app.jar \
+  --spring.profiles.active=standalone</code></pre>
+            <p data-page-node-id="oIAwL16Tbu5RXY6DYIvRzM"><code data-page-node-id="YhDwAp9C8WaWyonyM0uAYS">standalone</code> profile 使用 H2 文件库，无需 MySQL。默认 profile 需要导入 MySQL 表并配置 <code data-page-node-id="QQH7AUWR2DWN5Yu0HDvmra">SPRING_DATASOURCE_URL</code>、<code data-page-node-id="vQ2zflDbRww7ooZ90RfgxJ">SPRING_DATASOURCE_USERNAME</code>、<code data-page-node-id="BvhWa6v056yYZqOEopnkNv">SPRING_DATASOURCE_PASSWORD</code>。</p>
+            <h3 data-page-node-id="76c9eNrPj6gG6wTkbjyCHk">安全检查</h3>
+            <ul data-page-node-id="RKTJr5qvx44XtkAMg3Q7MM">
+              <li data-page-node-id="MYlUmgtJ4AtA9FBfLZ5boU">不要把 API Key 提交进仓库或写入公共镜像。</li>
+              <li data-page-node-id="mKM7cnefy6YsZl28RgcBbU">生产环境启用 API Key、HTTPS、访问日志和最小化网络暴露。</li>
+              <li data-page-node-id="AiLr2dv9H2dBCNM1o3k6GS">Shell、写文件、插件和子进程默认属于高风险操作，保留人工审批。</li>
+              <li data-page-node-id="GC0GpPs0nWskWyGXQsPGkW">公开部署时补充限流、审计、备份与集中观测。</li>
+              <li data-page-node-id="sLpnAcIEcJw6FRECpKvC6L">当前定位是单实例 Agent 运行时，分布式多租户需自行扩展协调与隔离策略。</li>
+            </ul>
+          </section>
+
+          <section id="schema" data-page-node-id="VqtuPAd0ltsEQjXt0sb0KF">
+            <h2 data-page-node-id="QpmhLQHgFYVEHTf1JZTbBm">8. MySQL 库表导入与数据源配置</h2>
+            <p data-page-node-id="rNExMcALzk8hDOsJpRmNes">默认 profile 使用 MySQL 作为事件溯源与配置存储。建库脚本位于 my-harness 仓库 <code data-page-node-id="jED6EOCb2Tmw30Z1DSiJF2">docs/dev-ops/mysql/sql/my_harness.sql</code>，包含 12 张表与初始工具/模型配置数据。</p>
+            <h3 data-page-node-id="3EVZauTojpBiPAUARGrsaq">1）导入建库脚本</h3>
+            <p data-page-node-id="B4oyRm1xGkMMscU1dHhCrk">脚本内含 <code data-page-node-id="KNJp03RFHnlBnYQEqRseI0">CREATE DATABASE IF NOT EXISTS my_harness</code> 与全部建表语句，直接执行即可（重复执行会先 DROP 再建，注意备份）：</p>
+            <pre data-page-node-id="6DAPVjzysGAnPlUnfyPcDp"><code data-page-node-id="FDhMYlF3CyU4wZdfm5StlD">mysql -h 127.0.0.1 -P 3306 -u root -p &lt; docs/dev-ops/mysql/sql/my_harness.sql</code></pre>
+            <h3 data-page-node-id="dEyBMnGacb469t2d4btIPA">2）配置数据源环境变量</h3>
+            <pre data-page-node-id="vQUSGvL4dP9S0C2yjbNilY"><code data-page-node-id="FwFxM6lGNaa4bQLCV5fNGD">export SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/my_harness?useUnicode=true&amp;characterEncoding=UTF-8&amp;serverTimezone=Asia/Shanghai&amp;useSSL=false&amp;allowPublicKeyRetrieval=true'
+export SPRING_DATASOURCE_USERNAME='root'
+export SPRING_DATASOURCE_PASSWORD='your-password'</code></pre>
+            <p data-page-node-id="NBwQejfT2ChbXevXdcZiAF">Docker 容器内访问宿主机 MySQL：把 <code data-page-node-id="FM8ylF2RNMSNctyebna8GT">127.0.0.1</code> 换成 <code data-page-node-id="FQRR4aRTBmPXPbeXM1xz9c">host.docker.internal</code>（Mac/Windows）或宿主机内网 IP（Linux）。</p>
+            <h3 data-page-node-id="jb4cXT6uKCIChrqrIdxKhu">3）启动应用（默认 profile）</h3>
+            <pre data-page-node-id="vOeo68RODz3pnwDJC2fqJS"><code data-page-node-id="y1F5ujKAS8MEVPsoGKXUlF">java -jar my-harness-app/target/my-harness-app.jar</code></pre>
+            <p data-page-node-id="1sNKBz0JDU979sUCUFxGm0">不加 <code data-page-node-id="vQJ3vyB58Ojcmw7GNKVQdC">--spring.profiles.active=standalone</code> 即走 MySQL。首次启动会自动执行内嵌 <code data-page-node-id="TXKZLKehje2KLwNvRuh4eo">schema.sql</code> 补全缺失的表（幂等，可重复启动）。</p>
+            <h3 data-page-node-id="ydkZMR1DJ4de0EpcStNiS6">12 张核心表与导入验证</h3>
+            <ul data-page-node-id="oOdrBy9EUMGuxUQj8EOwnl">
+              <li data-page-node-id="RUdpUiDExbYLTyuqchSBPU"><code data-page-node-id="KlFzg1VIuUsO1JD7u5BTuB">harness_session_event_log</code>：会话事件日志（事件溯源核心）</li>
+              <li data-page-node-id="oWeyWUBhyRCWBuRqVm9QnN"><code data-page-node-id="SXlVNOPmyB46iYJwQLQPtq">harness_goal_state</code>：任务目标状态</li>
+              <li data-page-node-id="QRDOVwb83Zyju0qyb1CoR7"><code data-page-node-id="HHRo3Hmj9WJh8TUGQYRecV">harness_model_setting</code>：模型配置（预置初始数据）</li>
+              <li data-page-node-id="pAbw4mg4Eaqq9Bib3ZNFvH"><code data-page-node-id="gMsRvq2tNrqo2j04T7IMEa">harness_plugin_config</code>：插件配置</li>
+              <li data-page-node-id="nGq6ZjHBVt0ZcwomDY3ove">其余覆盖任务、审批、工具与工作区投影</li>
+            </ul>
+            <p data-page-node-id="NIMNW4ohO2VjrGSAFyTepA">导入后验证：<code data-page-node-id="b0bI3698QWHehGSq92hEBy">SHOW TABLES;</code> 应有 12 张 <code data-page-node-id="puFrHf7WAeGKLYg4yfib6U">harness_*</code> 表；<code data-page-node-id="6xes8dBHUoYeVk91HmDyyh">harness_model_setting</code> 已有预置 provider/model 行。判断 MySQL 是否在跑用 <code data-page-node-id="UYxZC0JgDB4cb2UwSRuk7m">nc -z 127.0.0.1 3306</code>，别依赖进程列表。</p>
+            <div class="callout" data-page-node-id="RBMslfiwwjA8MI5OzIsblz"><strong data-page-node-id="AGPdOjRjRHspRPUU0SBbA8">迁移陷阱：</strong><code data-page-node-id="ep4cR169c1xj4bMBLN0HqD">schema.sql</code> 使用 <code data-page-node-id="iEPRm9eAptFfHZ1Mtw0GCx">INSERT ... WHERE NOT EXISTS</code> 只插不更——已存在的配置行（如模型设置）不会被覆盖。下线旧模型或更新配置时需手动 <code data-page-node-id="MTiIYys1lGcczcVF6AwVuf">UPDATE</code>；修改已有表结构时不要只改 <code data-page-node-id="Y1GD6XbHvBdfxN6Tpx2Q0l">CREATE TABLE</code>，应引入可重复执行的迁移脚本或 Flyway/Liquibase。</div>
+          </section>
+
+          <section id="datasource" data-page-node-id="eoEuXH5HEvosBnmC6oCBtH">
+            <h2 data-page-node-id="qyzwyYyHft6ccoZCUj5bqo">9. H2 还是 MySQL</h2>
+            <p data-page-node-id="nEgEFtEsFh1l2AiAfiTHHN">两套数据源共用同一 schema，通过 profile 一键切换，不需要改代码：</p>
+            <table class="tool-table" data-page-node-id="i8fYLmNHs3j3Rz6Iee5gM3">
+              <thead data-page-node-id="EzSXsHUAQzExBC6EGTx0bl"><tr data-page-node-id="xE28sYHhrpFZSyMii4QC5r"><th data-page-node-id="m560ZUOtwFHnnLktjQqSYc">维度</th><th data-page-node-id="UoJ6heOxwGb4aSxZ2TrOsM">H2（standalone profile）</th><th data-page-node-id="h55RwP9tfj4yndN10MayV4">MySQL（默认 profile）</th></tr></thead>
+              <tbody data-page-node-id="bNB3CT1vt8N5kjAgCADoQh">
+                <tr data-page-node-id="80fuDrWce8cIyw5r503blD"><td data-page-node-id="yxgLZ9XaluoncaF7cdFatU">部署</td><td data-page-node-id="0UJTlMep4ptkAnQU91CkkX">零依赖，文件库 <code data-page-node-id="M9bIcWi15R7GVaGI4HzYHi">./data/*.mv.db</code></td><td data-page-node-id="xmsoH9i7G5MEDBGP0BW3L7">需独立 MySQL 实例 + 导入建库脚本</td></tr>
+                <tr data-page-node-id="Shbt2nBsEOuyPLpd1sjGTB"><td data-page-node-id="fA7tIuMNhWwDSCpCYFiIFB">兼容性</td><td data-page-node-id="uEZJ8du4madgXN6kyDrhCb"><code data-page-node-id="LbBwimMvrAinz5aC9B4HZR">MODE=MySQL</code> 兼容模式，共用同一 schema</td><td data-page-node-id="qv67SAn2HG9nSzUrXyrzof">原生</td></tr>
+                <tr data-page-node-id="Qicgf9Asx1Ynk4oGciNPL3"><td data-page-node-id="nw9VzRGD1RPBakoqywWRpn">适用</td><td data-page-node-id="fh1QQCh8K8XmbKTLh8veCm">本地开发、演示、单机轻量使用</td><td data-page-node-id="3spjFSVSyXltnq7mmJyrYt">生产、联调、长期持久化</td></tr>
+                <tr data-page-node-id="WJKCGPQJWtGwbHwAVhnrNK"><td data-page-node-id="IiepRO5wTSQ5u2ic77r9FN">风险</td><td data-page-node-id="dGJ3Pn2eS4V6sd5wrJSzI1">文件锁、并发能力有限</td><td data-page-node-id="FkyEK08jjZbCxR2Th2BxbY">需运维：备份、连接池、监控</td></tr>
+              </tbody>
+            </table>
+            <div class="callout" data-page-node-id="KNgQTcHsCoQCE9gpD30BSb"><strong data-page-node-id="2xIFyE5hHh9LDEFp8F7VDX">本地零依赖启动：</strong><code data-page-node-id="oe2z8U4uDwzjSAlyU7233n">java -jar my-harness-app.jar --spring.profiles.active=standalone</code>。生产环境请勿使用 H2——本项目曾真实发生过「容器沙箱里 lsof/ps 看不到跨用户 MySQL 进程，误判没跑而切了 H2，结果应用连 H2、界面看的是 MySQL，两边数据对不上」的事故。</div>
+          </section>
+
+          <section id="checklist" data-page-node-id="hfrCOaerSbrKYemsG6UuSa">
+            <h2 data-page-node-id="x66rJtIrtLrjf7shCeWQZm">10. 上线前检查清单</h2>
+            <p data-page-node-id="21se8avR0kQ9WBqi0sy1Ca">把 Harness 部署到服务器或企业内部环境前，逐项确认：</p>
+            <h3 data-page-node-id="GzaDZDvwMcwADQwk6hEW4s">安全</h3>
+            <ul data-page-node-id="XdctagaP7kSst7olEe5QDs">
+              <li data-page-node-id="G6KBQ83padzIO7INVb9VF7">配置 <code data-page-node-id="xdItYQOXbu8iSCaH4KUCxX">harness.auth.api-keys</code>（为空则全放行）</li>
+              <li data-page-node-id="14Bc37zyknQoK3Tua2v4EE">模型 API Key 走环境变量，绝不硬编码提交仓库</li>
+              <li data-page-node-id="hezFXmhd5JvfpoPXL574kl">确认审批覆盖 Shell / 写文件 / 插件 / 子进程</li>
+              <li data-page-node-id="ahGo7NAx5fzi6UL5jg6M1v">服务不直接暴露公网，前置网关</li>
+            </ul>
+            <h3 data-page-node-id="AbQmJ4sAwjz2qbYbvgR3yk">稳定性</h3>
+            <ul data-page-node-id="ziRTwlRL29DkZMDJHydntD">
+              <li data-page-node-id="DcQE6zS30Dvul15ZTa5B7C">外部 MySQL + 连接池 + 备份 + 事件表归档策略</li>
+              <li data-page-node-id="OZnCCjJi4MryCj2dA4rU0O">评估沙箱模式，生产可从 READ_ONLY 起步</li>
+              <li data-page-node-id="G754nHYC4tAD5lEqFuGVKx">关注无界线程池，必要时改有界</li>
+              <li data-page-node-id="rIy84BHfCfe1EjUiEE9HZq">当前为单实例设计，多实例需自行扩展协调</li>
+            </ul>
+          </section>
+
+          <section id="faq" data-page-node-id="oYOKZASedFrmee9711Hr1Y">
+            <h2 data-page-node-id="tKAHw6L57tTZJyQwpGSEzW">11. 常见问题</h2>
+            <h3 data-page-node-id="0UbRy9cjF4yAFHjViZ36C5">访问 8090 打不开？</h3>
+            <p data-page-node-id="frrT3cpwuebcEEvmfXVyaK">先用 <code data-page-node-id="R2oHjAOxLXCBPrON4ZNLhr">docker logs -f my-harness-web</code> 查看启动日志；确认端口没有被占用，并检查宿主机防火墙或安全组规则。</p>
+            <h3 data-page-node-id="BeHXjyEqpiH7Q22cTHfVIx">容器之间 Connection refused？</h3>
+            <p data-page-node-id="BoFOIgAeHqFaQvxVYjzdcs">确认三个服务都使用 <code data-page-node-id="OTvs4SVhDNJl7DbwSavyn8">mh-net</code>，并使用 <code data-page-node-id="o8ATaQF39snuY3JTK4DLb7">my-harness-web</code>、<code data-page-node-id="RinaH1I42tigGzv4WL3Rdp">my-harness-mysql</code>、<code data-page-node-id="ObOzmDbaLiMTsYi6JFXrq9">2d-weekend-mall</code> 这类容器名，不要在容器内写 <code data-page-node-id="HM4HmatgdiFe5dD4OXC8m1">127.0.0.1</code>。</p>
+            <h3 data-page-node-id="kp7aR3qOeGUsrGcRC1wCR5">对话没有模型输出？</h3>
+            <p data-page-node-id="fsMCs4nKaVpDkkrbcgNLGt">检查 <code data-page-node-id="mJ6EJw6fRkxz2gNYO9aEf5">DEEPSEEK_BASE_URL</code> 和 <code data-page-node-id="R0ypcakTW33Z4c2MOFwv88">DEEPSEEK_API_KEY</code>。如果使用私有 OpenAI 兼容网关，地址需包含 <code data-page-node-id="hihdt61JvqHCVhcagjzi9O">/v1</code>。</p>
+            <h3 data-page-node-id="g5FSQqWvrsLc0aqfY0HTvd">插件启动后 Agent 看不到工具？</h3>
+            <p data-page-node-id="t3icCcRXQ7B1jHXfrPy8PX">检查 plugin.yaml、SPI 服务声明和 JAR 路径。修改插件配置后应停用并重新启用，让插件重新执行 <code data-page-node-id="NI99OeY8C6dAPspAerQQH6">configure(context)</code>。</p>
+            <h3 data-page-node-id="wSNQDZ3QIN3llUx8bC6Z5i">发布的插件没有被社区收录？</h3>
+            <p data-page-node-id="9XmsDqCwKKsE3hvvoaxcUJ">确认仓库是公开仓库，且 topic 名称完全是 <code data-page-node-id="JlPXF729rm0IOShPMhcZSx">mh-plugin-java</code>（GitHub topic 只允许小写字母、数字和连字符）。添加后稍等片刻即可在主题页看到。</p>
+            <h3 data-page-node-id="40SFQmz8ik1dviu5AXKjPg">Mall 插件 401/403？</h3>
+            <p data-page-node-id="Fp0QPRdTo5hDvOD7JeA6XX">确认插件配置 <code data-page-node-id="8lKGUeJSbYdGCF2N4Mh8me">mall.service-token</code> 与商城容器 <code data-page-node-id="qIcO1QKHkv2c4ZvbfPlxQY">MALL_SERVICE_TOKEN</code> 一致，并检查插件里的 <code data-page-node-id="fKlrCtSbChXGRZrwPyaPnG">mall.base-url</code>。</p>
+            <h3 data-page-node-id="FV536AK6nFHBI9nxe9fdNr">插件配置保存后没生效？</h3>
+            <p data-page-node-id="cKBcELDxAdhpfXupaeBbQ7">停用再激活插件，让插件重新执行 <code data-page-node-id="DleG8JNfOdxhRilnO4rAzb">configure()</code>。非 <code data-page-node-id="eYFH9Jgp30qnpH0ou6t2sA">127.0.0.1</code> 的插件写请求必须携带 <code data-page-node-id="6msCVjm0wIcP4HnLFw3XAh">X-Plugin-Api-Token</code>。</p>
+            <div class="docs-footer-nav" data-page-node-id="jYvbBpmZVrJHCt3OvV1PPB">
+              <a class="btn" href="/index.html#deploy" data-page-node-id="fxkwNriTVidRIA6pynuAEc">返回部署</a>
+              <a class="btn btn-primary" href="/docs.html#ops" target="_blank" rel="noreferrer" data-page-node-id="yNN1tH4mTqbOalORPuIVJd">打开部署教程</a>
+            </div>
+          </section>
+
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer" data-page-node-id="8dunpfxZuyjE2AEIOsHtfK">
+      <div class="container footer-grid" data-page-node-id="NDTTHmwUDJdkfz8nE2r6EY">
+        <div data-page-node-id="D2miOLqwB0MQbWB3bqLdPe">
+          <a class="brand footer-brand" href="/index.html" data-page-node-id="qKxIOVxD0H1yqFswBLGB6s"><span class="brand-mark" data-page-node-id="Ya7pM07SLsgrBr2hZBneFL"><img src="assets/images/whale-logo.png" alt="My Harness" data-page-node-id="GJHJVaRjMSXaedwFwG0kXg"></span><strong data-page-node-id="sCSW0TcC9jLGPjKL5UJavV">My Harness</strong></a>
+          <p data-page-node-id="3yX9nMDxxkhcKgfesymlZ4">可治理、可扩展、可审计的 Java Agent Harness 运行时基座。</p>
+        </div>
+        <nav aria-label="页脚导航" data-page-node-id="CuibdyCvu6F7VUvPKWEhqR">
+          <h4 data-page-node-id="cnuwJYH516IXc3bcF6P0KB">项目</h4>
+          <a href="/index.html#runtime" data-page-node-id="GXXnxU3XlIBzMlGgvhsVwF">运行时能力</a>
+          <a href="/runtime.html" data-page-node-id="UkePtzb536Ql2rAeKlpXix">实现机制</a>
+          <a href="/index.html#cases" data-page-node-id="SNRXDEIig2bspTvHq24fZF">使用案例</a>
+          <a href="/index.html#plugins" data-page-node-id="zBoMXEAQ8ZE09QxLjFhYz6">社区插件</a>
+          <a href="/index.html#deploy" data-page-node-id="w3EkL4pQlW9dokEHzOtbln">部署体验</a>
+        </nav>
+        <nav aria-label="资源导航" data-page-node-id="lCJRchlbCyvIqFM5RYT483">
+          <h4 data-page-node-id="LMFBKlTwUohXq2Qxi8yIjI">资源</h4>
+          <a href="/docs.html" data-page-node-id="DNF6jrP85IQh9N4IHmaSyp">使用教程</a>
+          <a href="https://github.com/topics/mh-plugin-java" target="_blank" rel="noreferrer" data-page-node-id="l0m80HpZPolmxnbO65FJ8f">社区插件</a>
+          <a href="/docs.html#ops" target="_blank" rel="noreferrer" data-page-node-id="6vDD1XiJghaDoypECFoMUp">部署教程</a>
+          <a href="/docs.html#mall" target="_blank" rel="noreferrer" data-page-node-id="448Ncf3BHnRX47W7XgqsOv">2D Weekend Mall</a>
+          <a href="/docs.html#mysql" target="_blank" rel="noreferrer" data-page-node-id="XsgjJkoBQPpCdTkKtxFdlH">my-harness-mysql</a>
+        </nav>
+      </div>
+      <div class="footer-bottom container" data-page-node-id="5K926MTRoVtUawl4bfJnJa">
+        <p><a href="/NOTICE.txt">原站版权声明</a></p>
+      </div>
+    </footer>
+
+  </div>
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>
